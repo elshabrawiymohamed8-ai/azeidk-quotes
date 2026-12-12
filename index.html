@@ -89,6 +89,8 @@ input[data-k=model] { font-weight:700; font-size:18px; letter-spacing:.3px; }
 .list .li .grow b { display:block; direction:ltr; text-align:right; }
 .list .li .grow div { font-size:13px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 details.more summary { cursor:pointer; color:var(--g); font-size:14px; padding:4px 0 10px; list-style:none; }
+details.opt summary { padding:2px 0 10px; }
+details.opt .ov { color:var(--mute); font-size:13px; margin-inline-start:6px; }
 details.more summary::-webkit-details-marker { display:none; }
 .toast { font-size:16px !important; position:fixed; left:50%; bottom:calc(160px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:#1E2421; color:#fff;
   padding:10px 16px; border-radius:12px; font-size:14px; z-index:50; opacity:0; transition:opacity .2s; pointer-events:none; max-width:90vw; text-align:center; }
@@ -183,7 +185,7 @@ details.more summary::-webkit-details-marker { display:none; }
       <button class="btn p full" id="d_save">حفظ الشروط الافتراضية</button>
     </div>
     <div class="card">
-      <h3>نسخة احتياطية <span class="muted" dir="ltr">v20261212.1541</span></h3>
+      <h3>نسخة احتياطية <span class="muted" dir="ltr">v20261212.1549</span></h3>
       <p class="muted">كل البيانات (البنود، العروض، العداد) محفوظة على الموبايل ده بس. خد نسخة احتياطية كل فترة، وتقدر ترجعها على أي جهاز.</p>
       <div class="row">
         <button class="btn" id="bk_export">تصدير نسخة</button>
@@ -943,16 +945,18 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         <button class="ib del" data-act="del" title="حذف">✕</button></div>
       <div class="ac"><label class="f"><span>الموديل / PN</span><input class="ltr" data-k="model" value="${esc(it.model)}" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="DS-2CD..."></label></div>
       <div class="ac"><label class="f"><span>الوصف (English)</span><input class="ltr" data-k="description" value="${esc(it.description)}" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="e.g. 4MP Bullet Camera"></label></div>
+      <details class="more opt"><summary>▾ البراند والوحدة <span class="ov" data-ov dir="ltr">${esc(optSummary(it))}</span></summary>
       <div class="row">
         <label class="f"><span>البراند</span><input class="ltr" data-k="brand" value="${esc(it.brand)}" list="brandList" autocomplete="off" autocorrect="off" spellcheck="false"></label>
         <label class="f" style="flex:.6"><span>الوحدة</span><input class="ltr" data-k="unit" value="${esc(it.unit)}" list="unitList"></label>
-      </div>
+      </div></details>
       <div class="row">
         <label class="f" style="flex:.6"><span>الكمية</span><input class="ltr" data-k="qty" value="${esc(it.qty)}" inputmode="decimal"></label>
         <label class="f"><span>سعر الوحدة (SAR)</span><input class="ltr" data-k="unit_price" value="${esc(it.unit_price)}" inputmode="decimal" placeholder="0.00"></label>
       </div>
     </div>`;
   }
+  function optSummary(it) { return [it.brand, it.unit].filter(Boolean).join(' · '); }
   function lineTotal(it) { const a = num(it.qty), b = num(it.unit_price); return isFinite(a) && isFinite(b) ? r2(a * b) : 0; }
   function renderItems(focusUid) {
     box.innerHTML = q.items.map((it, i) => itemHTML(it, i, q.items.length)).join('') +
@@ -975,6 +979,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     const k = e.target.dataset.k; if (!k) return;
     const it = findItem(e.target); it[k] = e.target.value;
     if (k === 'qty' || k === 'unit_price') { e.target.closest('.item').querySelector('[data-lt]').textContent = money(lineTotal(it)); totals(); }
+    if (k === 'brand' || k === 'unit') e.target.closest('.item').querySelector('[data-ov]').textContent = optSummary(it);
     if (k === 'model' || k === 'description') suggest(e.target, it, k);
     saveDraft();
   });
@@ -1053,6 +1058,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     const card = box.querySelector(`[data-uid="${it.uid}"]`);
     ['model', 'description', 'brand', 'unit', 'unit_price'].forEach(k => { card.querySelector(`[data-k=${k}]`).value = it[k]; });
     card.querySelector('[data-lt]').textContent = money(lineTotal(it));
+    card.querySelector('[data-ov]').textContent = optSummary(it);
     totals(); saveDraft();
     const qi = card.querySelector('[data-k=qty]'); qi.focus(); qi.select();
   }
