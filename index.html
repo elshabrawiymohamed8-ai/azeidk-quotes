@@ -234,7 +234,13 @@ details.more summary::-webkit-details-marker { display:none; }
       <button class="btn p full" id="d_save">حفظ الشروط الافتراضية</button>
     </div>
     <div class="card">
-      <h3>نسخة احتياطية <span class="muted" dir="ltr">v20261212.1650</span></h3>
+      <h3>المزامنة مع شيت جوجل <span class="muted" id="sy_state"></span></h3>
+      <p class="muted">كل عرض ومتابعته بيتبعتوا لوحدهم على شيت في الدرايف بتاعك، وبيوصلك ملخص المتابعات كل يوم الصبح. <a href="setup.html" style="color:var(--g)">خطوات الربط</a></p>
+      <label class="f"><span>رابط المزامنة (Web app URL)</span><input class="ltr" id="sy_url" placeholder="https://script.google.com/macros/s/.../exec"></label>
+      <div class="row"><button class="btn p" id="sy_save">حفظ وربط</button><button class="btn w" id="sy_now">مزامنة دلوقتي</button></div>
+    </div>
+    <div class="card">
+      <h3>نسخة احتياطية <span class="muted" dir="ltr">v20261212.1712</span></h3>
       <p class="muted">كل البيانات (البنود، العروض، العداد) محفوظة على الموبايل ده بس. خد نسخة احتياطية كل فترة، وتقدر ترجعها على أي جهاز.</p>
       <div class="row">
         <button class="btn" id="bk_export">تصدير نسخة</button>
@@ -1222,7 +1228,26 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(() => {}); return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click();
   }
-  function saveQuotes() { LS.set('quotes', quotes); dueBadge(); }
+  function saveQuotes() { LS.set('quotes', quotes); dueBadge(); queueSync(); }
+  // ---- Google Sheet sync (whole table rewrite, debounced, retried on next open) ----
+  let syncT = null;
+  function queueSync() { if (!settings.syncUrl) return; LS.set('syncPending', true); clearTimeout(syncT); syncT = setTimeout(doSync, 2500); }
+  async function doSync(manual) {
+    if (!settings.syncUrl) { if (manual) alert('حط رابط المزامنة الأول'); return; }
+    const t = todayISO();
+    const rows = quotes.map(x => {
+      const st = x.status || 'sent', lf = lastFU(x), ln = (x.log || []).filter(l => l.n).slice(-1)[0];
+      return [x.quote_no, x.date, x.customer, x.project || '', x.phone || '', r2(x.total || 0), ST[st][0].replace(' ✓', ''),
+        OPEN.includes(st) ? (x.follow_date || '') : '', isDue(x) ? (x.follow_date < t ? 'متأخر' : 'النهارده') : '',
+        lf ? new Date(lf.t).toISOString().slice(0, 10) : '', ln ? ln.n : '', x.date ? addDays(x.date, +(x.validity_days || 7)) : '',
+        new Date(x.updated || Date.now()).toISOString().slice(0, 16).replace('T', ' '), x.id];
+    });
+    try {
+      await fetch(settings.syncUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ rows }) });
+      LS.set('syncPending', false); settings.lastSync = Date.now(); LS.set('settings', settings);
+      if (manual) toast('اتبعتت ' + rows.length + ' عرض للشيت');
+    } catch (e) { if (manual) alert('المزامنة فشلت، اتأكد من النت والرابط'); }
+  }
   function dueBadge() {
     const n = quotes.filter(isDue).length;
     const b = document.querySelector('nav.tabs button[data-v=history]');
@@ -1386,6 +1411,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   // ---------- settings ----------
   function fillSettings() {
     $('s_prefix').value = settings.prefix; $('s_next').value = settings.next;
+    $('sy_url').value = settings.syncUrl || '';
+    $('sy_state').textContent = settings.syncUrl ? (settings.lastSync ? 'آخر مزامنة: ' + new Date(settings.lastSync).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'مربوط، لسه ماحصلش مزامنة') : 'مش مربوط';
     const d = settings.defaults;
     $('d_warranty').value = d.warranty; $('d_delivery').value = d.delivery; $('d_payment').value = d.payment;
     $('d_validity').value = d.validity_days; $('d_vat').value = d.vat_rate; $('d_notes').value = d.notes;
@@ -1396,6 +1423,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     if (!q.issued) { q.quote_no = settings.prefix + settings.next; saveDraft(); fillHeader(); }
     toast('اتحفظ. العرض الجاي: ' + settings.prefix + settings.next);
   };
+  $('sy_save').onclick = () => {
+    const u = $('sy_url').value.trim();
+    if (u && !/^https:\/\/script\.google\.com\//.test(u)) return alert('الرابط لازم يبدأ بـ https://script.google.com/');
+    settings.syncUrl = u; LS.set('settings', settings); fillSettings();
+    if (u) doSync(true); else toast('اتلغى الربط');
+  };
+  $('sy_now').onclick = () => doSync(true).then(fillSettings);
   $('d_save').onclick = () => {
     settings.defaults = { warranty: $('d_warranty').value.trim(), delivery: $('d_delivery').value.trim(), payment: $('d_payment').value.trim(),
       validity_days: num($('d_validity').value) || 7, vat_rate: isFinite(num($('d_vat').value)) ? num($('d_vat').value) : 15, notes: $('d_notes').value.trim() };
@@ -1435,6 +1469,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => show(b.dataset.v));
 
   fillHeader(); renderItems(); dueBadge(); window.QuotePDF.ready();
+  if (location.hash.startsWith('#sync=')) {
+    settings.syncUrl = decodeURIComponent(location.hash.slice(6)); LS.set('settings', settings);
+    history.replaceState(null, '', location.pathname); toast('اتربط الشيت ✓'); queueSync();
+  } else if (settings.syncUrl && (LS.get('syncPending', false) || !settings.lastSync || Date.now() - settings.lastSync > 6 * 3600e3)) queueSync();
+  window.addEventListener('online', () => { if (LS.get('syncPending', false)) queueSync(); });
   (function dueBanner() {
     const due = quotes.filter(isDue); if (!due.length) return;
     const late = due.filter(x => x.follow_date < todayISO()).length;

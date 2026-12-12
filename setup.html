@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ربط الشيت – AZEIDK Quotes</title><style>
+body{font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;margin:0;background:#F4F6F5;color:#121815;line-height:1.7}
+main{max-width:680px;margin:0 auto;padding:16px} h1{color:#00622D;font-size:20px} .c{background:#fff;border:1px solid #E1E4E2;border-radius:14px;padding:14px;margin-bottom:12px}
+ol{padding-inline-start:20px;margin:0} li{margin:6px 0} b{color:#026B33}
+pre{direction:ltr;text-align:left;background:#0F1A14;color:#DDF3E6;padding:12px;border-radius:10px;overflow:auto;font-size:12px;white-space:pre}
+button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:#026B33;color:#fff;font-weight:600} .m{color:#5B6461;font-size:14px}
+</style></head><body><main>
+<h1>ربط التطبيق بشيت جوجل (مرة واحدة بس)</h1>
+<div class="c"><p class="m">الأسهل تعملها من اللابتوب. بتاخد حوالي دقيقتين.</p><ol>
+<li>افتح شيت <b>AZEIDK Quotes – Follow-up</b> اللي في الدرايف بتاعك.</li>
+<li>من فوق: <b>Extensions</b> ← <b>Apps Script</b>.</li>
+<li>امسح أي كود موجود، واعمل <b>لصق</b> للكود اللي تحت (زرار النسخ)، واضغط حفظ 💾.</li>
+<li>اضغط <b>Deploy</b> ← <b>New deployment</b> ← من الترس ⚙︎ اختار <b>Web app</b>.</li>
+<li><b>Execute as:</b> Me &nbsp;·&nbsp; <b>Who has access:</b> Anyone ← <b>Deploy</b>.</li>
+<li>جوجل هيطلب إذن: <b>Authorize access</b> ← اختار حسابك ← <b>Advanced</b> ← <b>Go to … (unsafe)</b> ← <b>Allow</b>. (ده طبيعي لأن الكود بتاعك إنت.)</li>
+<li>انسخ <b>Web app URL</b> (بيخلص بـ /exec) وحطه في التطبيق: ⚙︎ ← <b>المزامنة مع شيت جوجل</b> ← حفظ وربط. أو ابعته لـ Claude.</li>
+</ol></div>
+<div class="c"><button onclick="navigator.clipboard.writeText(document.getElementById('code').textContent).then(()=>this.textContent='اتنسخ ✓')">نسخ الكود</button>
+<pre id="code">// AZEIDK Quotes -&gt; Google Sheet. Paste in Extensions &gt; Apps Script, then Deploy &gt; Web app (Anyone).
+function doPost(e) {
+  var d = JSON.parse(e.postData.contents);
+  var sh = SpreadsheetApp.getActive().getSheets()[0];
+  var last = sh.getLastRow();
+  if (last &gt; 1) sh.getRange(2, 1, last - 1, 14).clearContent();
+  if (d.rows &amp;&amp; d.rows.length) sh.getRange(2, 1, d.rows.length, 14).setValues(d.rows);
+  return ContentService.createTextOutput(&#x27;ok&#x27;);
+}
+function doGet() { return ContentService.createTextOutput(&#x27;AZEIDK sync ok&#x27;); }
+</pre></div>
+<p class="m">الشيت بيفضل خاص بيك في الدرايف. التطبيق بيبعت له بس: رقم العرض، العميل، الإجمالي، الحالة، مواعيد وملاحظات المتابعة.</p>
+<p><a href="./" style="color:#026B33">← رجوع للتطبيق</a></p>
+</main></body></html>
