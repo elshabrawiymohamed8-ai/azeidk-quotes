@@ -137,6 +137,16 @@ details.more summary::-webkit-details-marker { display:none; }
 .cal { display:flex; align-items:center; gap:8px; font-size:13px; margin-top:8px; color:var(--ink); }
 .cal input { width:auto; }
 .nx { color:var(--mute); font-size:12px; }
+.ticker { display:flex; align-items:stretch; background:#0E3B22; color:#fff; border-radius:12px; overflow:hidden; margin-bottom:10px; font-size:14px; cursor:pointer; }
+.ticker .tkl { background:var(--o); padding:9px 12px; font-weight:700; flex:none; z-index:1; }
+.ticker .tkw { flex:1; overflow:hidden; position:relative; }
+.ticker .tkt { display:inline-flex; white-space:nowrap; padding:9px 0; animation:tk 20s linear infinite; will-change:transform; }
+.ticker .tk { padding:0 10px; }
+.ticker .tk.due b { color:#FFC27A; }
+.ticker .sep { color:var(--o); padding:0 4px; }
+@keyframes tk { from { transform:translateX(0); } to { transform:translateX(50%); } }
+.star { border:0; background:none; font-size:22px; color:#B9BFBC; padding:0 2px; line-height:1; align-self:flex-start; margin-top:-2px; }
+.star.on { color:#E9A100; }
 .dueb { position:sticky; top:calc(58px + env(safe-area-inset-top)); z-index:15; box-shadow:0 4px 12px rgba(0,0,0,.08); background:#FFF6E8; border:1px solid #F3C98F; color:#7A4300; border-radius:12px; padding:10px 12px; margin-bottom:12px; display:flex; align-items:center; gap:8px; justify-content:space-between; font-size:14px; }
 .acts2 { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:10px; }
 .acts2 .btn { font-size:13px; padding:10px 6px; }
@@ -159,6 +169,7 @@ details.more summary::-webkit-details-marker { display:none; }
 <main>
   <!-- QUOTE VIEW -->
   <section id="v-quote">
+    <div id="ticker" class="ticker hidden"></div>
     <div id="dueBanner" class="dueb hidden"></div>
     <div class="card">
       <h3>بيانات العرض <button class="btn w" id="newQuote" style="padding:6px 10px;font-size:13px">+ عرض جديد</button></h3>
@@ -240,7 +251,7 @@ details.more summary::-webkit-details-marker { display:none; }
       <div class="row"><button class="btn p" id="sy_save">حفظ وربط</button><button class="btn w" id="sy_now">مزامنة دلوقتي</button></div>
     </div>
     <div class="card">
-      <h3>نسخة احتياطية <span class="muted" dir="ltr">v20261212.1712</span></h3>
+      <h3>نسخة احتياطية <span class="muted" dir="ltr">v20261212.1740</span></h3>
       <p class="muted">كل البيانات (البنود، العروض، العداد) محفوظة على الموبايل ده بس. خد نسخة احتياطية كل فترة، وتقدر ترجعها على أي جهاز.</p>
       <div class="row">
         <button class="btn" id="bk_export">تصدير نسخة</button>
@@ -1170,7 +1181,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     q.issued = true; q.total = total; q.updated = Date.now();
     const i = quotes.findIndex(x => x.id === q.id);
     const snap = JSON.parse(JSON.stringify(q));
-    const TF = ['status', 'follow_date', 'log', 'status_at'];
+    const TF = ['status', 'follow_date', 'log', 'status_at', 'important'];
     if (i >= 0) { TF.forEach(f => { if (quotes[i][f] !== undefined) snap[f] = quotes[i][f]; }); }
     if (!snap.status) { snap.status = 'sent'; snap.status_at = Date.now(); snap.follow_date = addDays(todayISO(), 3); snap.log = [{ t: Date.now(), s: 'sent', n: '' }]; }
     TF.forEach(f => { q[f] = snap[f]; });
@@ -1256,8 +1267,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   function renderHistory() {
     const el = $('histList');
     if (!quotes.length) { $('histChips').innerHTML = ''; $('histSum').innerHTML = ''; el.innerHTML = '<div class="empty">لسه مفيش عروض محفوظة. أي عرض تعمل له PDF بيتحفظ هنا.</div>'; return; }
-    const cnt = k => quotes.filter(x => k === 'all' ? true : k === 'due' ? isDue(x) : k === 'open' ? OPEN.includes(x.status || 'sent') : (x.status || 'sent') === k).length;
-    const chips = [['all', 'الكل'], ['due', 'متابعة النهارده'], ['open', 'مفتوحة'], ...Object.entries(ST).map(([k, v]) => [k, v[0]])];
+    const cnt = k => quotes.filter(x => k === 'all' ? true : k === 'imp' ? !!x.important : k === 'due' ? isDue(x) : k === 'open' ? OPEN.includes(x.status || 'sent') : (x.status || 'sent') === k).length;
+    const chips = [['all', 'الكل'], ['imp', '★ مهم'], ['due', 'متابعة النهارده'], ['open', 'مفتوحة'], ...Object.entries(ST).map(([k, v]) => [k, v[0]])];
     $('histChips').innerHTML = chips.map(([k, l]) => `<button class="chip ${hFilter === k ? 'on' : ''} ${k === 'due' && cnt('due') ? 'warn' : ''}" data-f="${k}">${l} <span>${cnt(k)}</span></button>`).join('');
     const sum = st => r2(quotes.filter(x => st.includes(x.status || 'sent')).reduce((a, x) => a + (x.total || 0), 0));
     $('histSum').innerHTML = `<div><span>مفتوحة</span><b dir="ltr">SAR ${money(sum(OPEN))}</b></div><div><span>اتقبلت</span><b dir="ltr" style="color:var(--g)">SAR ${money(sum(['won']))}</b></div>`;
@@ -1265,6 +1276,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     let rows = quotes.filter(x => {
       const st = x.status || 'sent';
       if (hFilter === 'due' && !isDue(x)) return false;
+      if (hFilter === 'imp' && !x.important) return false;
       if (hFilter === 'open' && !OPEN.includes(st)) return false;
       if (ST[hFilter] && st !== hFilter) return false;
       return !qs || norm(x.quote_no + x.customer + (x.project || '') + (x.phone || '')).includes(qs);
@@ -1273,6 +1285,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       const da = isDue(a), db = isDue(b);
       if (da !== db) return da ? -1 : 1;
       if (da && db) return a.follow_date < b.follow_date ? -1 : 1;
+      if (!!a.important !== !!b.important) return a.important ? -1 : 1;
       return (b.updated || 0) - (a.updated || 0);
     });
     if (!rows.length) { el.innerHTML = '<div class="empty">مفيش عروض بالفلتر ده.</div>'; return; }
@@ -1282,6 +1295,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       const ex = isExpired(x), lf = lastFU(x), fo = fuOpen === x.id;
       return `<div class="qrow ${op ? 'op' : ''} ${due ? (x.follow_date < todayISO() ? 'late' : 'today') : ''}" data-id="${x.id}">
         <div class="qtop" data-h="toggle">
+          <button class="star ${x.important ? 'on' : ''}" data-h="star" title="مهم">${x.important ? '★' : '☆'}</button>
           <div class="grow"><b dir="ltr">${esc(x.quote_no)}</b> <span class="stb" style="color:${sc};background:${sb}">${sl}</span>${ex ? ' <span class="stb exp">منتهي</span>' : ''} ${fd}
             <div class="qsub"><bdi>${esc(x.customer)}</bdi>${x.project ? ' · <bdi>' + esc(x.project) + '</bdi>' : ''}</div>
             <div class="qsub" dir="ltr" style="text-align:right">${esc(x.date)} · SAR ${money(x.total || 0)}</div>
@@ -1351,6 +1365,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     if (ad) { x.follow_date = addDays(todayISO(), +ad.dataset.add); saveQuotes(); renderHistory(); return; }
     const b = e.target.closest('[data-h]'); if (!b) return;
     const act = b.dataset.h;
+    if (act === 'star') { e.stopPropagation(); x.important = !x.important; if (q.id === x.id) { q.important = x.important; saveDraft(); } saveQuotes(); renderHistory(); renderTicker(); toast(x.important ? 'اتعلّم مهم ★' : 'اتشال من المهم'); return; }
     if (act === 'toggle') { hOpen = hOpen === id ? null : id; renderHistory(); return; }
     if (act === 'fu') { fuOpen = id; fuSt = null; fuNext = addDays(todayISO(), 3); fuNoteKeep = ''; renderHistory(); return; }
     if (act === 'fucancel') { fuOpen = null; renderHistory(); return; }
@@ -1378,7 +1393,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     if (act === 'open' || act === 'pdf') q = JSON.parse(JSON.stringify(x));
     if (act === 'copy') {
       const n = newQuote(); q = { ...JSON.parse(JSON.stringify(x)), id: n.id, quote_no: n.quote_no, date: n.date, issued: false, total: 0 };
-      delete q.status; delete q.follow_date; delete q.log; delete q.status_at; q.items.forEach(it => it.uid = uid());
+      delete q.status; delete q.follow_date; delete q.log; delete q.status_at; delete q.important; q.items.forEach(it => it.uid = uid());
     }
     saveDraft(); fillHeader(); renderItems(); show('quote');
     if (act === 'pdf') { const r = await makePdf(); if (r) await sharePdf(r); }
@@ -1474,6 +1489,27 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     history.replaceState(null, '', location.pathname); toast('اتربط الشيت ✓'); queueSync();
   } else if (settings.syncUrl && (LS.get('syncPending', false) || !settings.lastSync || Date.now() - settings.lastSync > 6 * 3600e3)) queueSync();
   window.addEventListener('online', () => { if (LS.get('syncPending', false)) queueSync(); });
+  function relDay(iso) {
+    if (!iso) return 'مفيش ميعاد متابعة';
+    const n = Math.round((new Date(iso + 'T12:00:00') - new Date(todayISO() + 'T12:00:00')) / 864e5);
+    if (n < 0) return `متأخر ${-n === 1 ? 'يوم' : -n === 2 ? 'يومين' : -n + ' أيام'} ⚠`;
+    if (n === 0) return 'كلّمه النهارده';
+    if (n === 1) return 'كلّمه بكرة';
+    if (n === 2) return 'المتابعة بعد يومين';
+    return 'المتابعة بعد ' + n + ' أيام';
+  }
+  function renderTicker() {
+    const t = $('ticker');
+    const imp = quotes.filter(x => x.important && OPEN.includes(x.status || 'sent'))
+      .sort((a, b) => (a.follow_date || '9') < (b.follow_date || '9') ? -1 : 1);
+    if (!imp.length) { t.classList.add('hidden'); return; }
+    t.classList.remove('hidden');
+    const items = imp.map(x => `<span class="tk ${isDue(x) ? 'due' : ''}">★ <bdi dir="ltr">${esc(x.quote_no)}</bdi> · <bdi>${esc(x.customer)}</bdi>${x.project ? ' · <bdi>' + esc(x.project) + '</bdi>' : ''} · <b>${relDay(OPEN.includes(x.status || 'sent') ? x.follow_date : '')}</b> · ${ST[x.status || 'sent'][0]}</span>`).join('<span class="sep">◆</span>');
+    t.innerHTML = `<div class="tkl">مهم</div><div class="tkw"><div class="tkt">${items}<span class="sep">◆</span>${items}<span class="sep">◆</span></div></div>`;
+    const tr = t.querySelector('.tkt'); tr.style.animationDuration = Math.max(12, imp.length * 9) + 's';
+    t.onclick = () => { hFilter = 'imp'; show('history'); };
+  }
+  renderTicker();
   (function dueBanner() {
     const due = quotes.filter(isDue); if (!due.length) return;
     const late = due.filter(x => x.follow_date < todayISO()).length;
