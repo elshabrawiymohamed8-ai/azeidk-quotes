@@ -28,10 +28,10 @@ header.top::before { content:""; position:absolute; left:0; right:0; top:0; heig
   background:linear-gradient(90deg,#D88535 0%,#477333 40%,#0E6B34 58%,#B5251C 100%); }
 header.top img { height:34px; }
 header.top .t { flex:1; }
-header.top .t b { display:block; color:var(--g2); font-size:17px; line-height:1.3; }
+header.top .t b { display:block; color:var(--g2); font-size:16px; line-height:1.3; white-space:nowrap; }
 header.top .t span { color:var(--mute); font-size:12px; direction:ltr; unicode-bidi:isolate; }
-nav.tabs { display:flex; gap:4px; }
-nav.tabs button { border:0; background:none; padding:7px 8px; border-radius:10px; color:var(--mute); font-size:14px; font-family:inherit; }
+nav.tabs { display:flex; gap:2px; }
+nav.tabs button { border:0; background:none; padding:7px 6px; white-space:nowrap; border-radius:10px; color:var(--mute); font-size:14px; font-family:inherit; }
 nav.tabs button.on { background:#E6F0EA; color:var(--g); font-weight:600; }
 main { max-width:760px; margin:0 auto; padding:12px; }
 .card { background:var(--card); border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 1px 2px rgba(0,0,0,.04); border:1px solid var(--line); }
@@ -96,6 +96,50 @@ details.more summary::-webkit-details-marker { display:none; }
   padding:10px 16px; border-radius:12px; font-size:14px; z-index:50; opacity:0; transition:opacity .2s; pointer-events:none; max-width:90vw; text-align:center; }
 .toast.on { opacity:1; }
 .hidden { display:none !important; }
+.badge { background:var(--red); color:#fff; border-radius:9px; padding:0 6px; font-size:11px; font-weight:700; margin-inline-start:2px; }
+.chips { display:flex; gap:6px; overflow-x:auto; padding:4px 0 8px; scrollbar-width:none; }
+.chips::-webkit-scrollbar { display:none; }
+.chip { flex:none; border:1px solid #CDD3D0; background:#fff; border-radius:20px; padding:7px 12px; font:inherit; font-size:13px; color:var(--ink); white-space:nowrap; }
+.chip span { color:var(--mute); font-size:12px; }
+.chip.on { background:var(--g); color:#fff; border-color:var(--g); }
+.chip.on span { color:#D7EBDF; }
+.chip.warn:not(.on) { border-color:var(--o); color:#9A5200; }
+.hsum { display:flex; gap:8px; margin-bottom:6px; }
+.hsum div { flex:1; background:#F4F6F5; border-radius:10px; padding:8px 10px; font-size:12px; color:var(--mute); }
+.hsum b { display:block; font-size:15px; color:var(--ink); margin-top:2px; text-align:right; }
+.qrow { border-bottom:1px solid var(--line); }
+.qrow:last-child { border-bottom:0; }
+.qrow.op { background:#FAFBFA; margin:0 -14px; padding:0 14px; }
+.qtop { display:flex; align-items:center; gap:8px; padding:12px 0; cursor:pointer; }
+.qtop .grow { flex:1; min-width:0; }
+.qsub { font-size:13px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
+.stb { font-size:12px; font-weight:600; border-radius:6px; padding:2px 7px; }
+.fd { font-size:12px; color:var(--mute); }
+.fd.due { color:var(--red); font-weight:700; }
+.chev { color:var(--mute); font-size:14px; }
+.qbody { padding:0 0 14px; }
+.lbl2 { font-size:12px; color:var(--mute); margin:8px 0 5px; }
+.stsel { display:flex; flex-wrap:wrap; gap:6px; }
+.stsel button { border:1px solid var(--b); background:#fff; color:var(--c); border-radius:20px; padding:7px 12px; font:inherit; font-size:13px; font-weight:600; }
+.stsel button.on { background:var(--c); color:#fff; border-color:var(--c); }
+.fdrow { display:flex; gap:6px; align-items:center; }
+.fdrow input { flex:1; min-width:0; }
+.fdrow .ib { width:42px; height:42px; font-size:13px; }
+.fdrow a.btn { flex:1; text-align:center; text-decoration:none; }
+.logl { font-size:13px; padding:6px 0; border-bottom:1px dashed var(--line); color:var(--ink); }
+.logl span { color:var(--mute); font-size:12px; margin-inline-end:4px; }
+.qrow.today { background:#FFF6E8; border-inline-start:4px solid var(--o); margin:0 -14px; padding:0 14px 0 10px; }
+.qrow.late { background:#FDEDEB; border-inline-start:4px solid var(--red); margin:0 -14px; padding:0 14px 0 10px; }
+.stb.exp { color:#6B6B6B; background:#ECECEC; }
+.furow { display:flex; gap:6px; padding:0 0 12px; }
+.furow .btn { flex:1; padding:9px 8px; font-size:14px; }
+.fuform { background:#fff; border:1px solid #CFE3D6; border-radius:12px; padding:10px 12px; margin:0 0 12px; }
+.cal { display:flex; align-items:center; gap:8px; font-size:13px; margin-top:8px; color:var(--ink); }
+.cal input { width:auto; }
+.nx { color:var(--mute); font-size:12px; }
+.dueb { position:sticky; top:calc(58px + env(safe-area-inset-top)); z-index:15; box-shadow:0 4px 12px rgba(0,0,0,.08); background:#FFF6E8; border:1px solid #F3C98F; color:#7A4300; border-radius:12px; padding:10px 12px; margin-bottom:12px; display:flex; align-items:center; gap:8px; justify-content:space-between; font-size:14px; }
+.acts2 { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:10px; }
+.acts2 .btn { font-size:13px; padding:10px 6px; }
 .flash { animation: fl 1s; }
 @keyframes fl { from { background:#FFF3E3; } to { background:#fff; } }
 </style>
@@ -115,6 +159,7 @@ details.more summary::-webkit-details-marker { display:none; }
 <main>
   <!-- QUOTE VIEW -->
   <section id="v-quote">
+    <div id="dueBanner" class="dueb hidden"></div>
     <div class="card">
       <h3>بيانات العرض <button class="btn w" id="newQuote" style="padding:6px 10px;font-size:13px">+ عرض جديد</button></h3>
       <div class="row">
@@ -150,7 +195,11 @@ details.more summary::-webkit-details-marker { display:none; }
 
   <!-- HISTORY VIEW -->
   <section id="v-history" class="hidden">
-    <div class="card"><h3>العروض المحفوظة</h3><div class="list" id="histList"></div></div>
+    <div class="card"><h3>متابعة العروض</h3>
+      <div class="hsum" id="histSum"></div>
+      <div class="chips" id="histChips"></div>
+      <input id="histSearch" dir="auto" placeholder="بحث برقم العرض أو العميل أو المشروع" style="margin:4px 0 6px">
+      <div id="histList"></div></div>
   </section>
 
   <!-- ITEMS VIEW -->
@@ -185,7 +234,7 @@ details.more summary::-webkit-details-marker { display:none; }
       <button class="btn p full" id="d_save">حفظ الشروط الافتراضية</button>
     </div>
     <div class="card">
-      <h3>نسخة احتياطية <span class="muted" dir="ltr">v20261212.1549</span></h3>
+      <h3>نسخة احتياطية <span class="muted" dir="ltr">v20261212.1650</span></h3>
       <p class="muted">كل البيانات (البنود، العروض، العداد) محفوظة على الموبايل ده بس. خد نسخة احتياطية كل فترة، وتقدر ترجعها على أي جهاز.</p>
       <div class="row">
         <button class="btn" id="bk_export">تصدير نسخة</button>
@@ -1115,8 +1164,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     q.issued = true; q.total = total; q.updated = Date.now();
     const i = quotes.findIndex(x => x.id === q.id);
     const snap = JSON.parse(JSON.stringify(q));
+    const TF = ['status', 'follow_date', 'log', 'status_at'];
+    if (i >= 0) { TF.forEach(f => { if (quotes[i][f] !== undefined) snap[f] = quotes[i][f]; }); }
+    if (!snap.status) { snap.status = 'sent'; snap.status_at = Date.now(); snap.follow_date = addDays(todayISO(), 3); snap.log = [{ t: Date.now(), s: 'sent', n: '' }]; }
+    TF.forEach(f => { q[f] = snap[f]; });
     if (i >= 0) quotes[i] = snap; else quotes.unshift(snap);
-    LS.set('quotes', quotes); saveDraft(); fillHeader();
+    saveQuotes(); saveDraft(); fillHeader();
   }
   const fname = c => c.quote_no.replace(/[\\/:*?"<>|]+/g, ' ') + '.pdf';
   async function sharePdf(r) {
@@ -1147,26 +1200,161 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     q = newQuote(); saveDraft(); fillHeader(); renderItems(); window.scrollTo(0, 0);
   };
 
-  // ---------- history ----------
+  // ---------- history + follow-up ----------
+  const ST = {
+    sent: ['اتبعت', '#2F6FB0', '#E7F0FA'], follow: ['متابعة', '#B26A00', '#FFF1DC'], nego: ['تفاوض', '#7A4CC2', '#F1EAFB'],
+    won: ['اتقبل ✓', '#026B33', '#E3F3E9'], lost: ['اترفض', '#B5251C', '#FBEAE8']
+  };
+  const OPEN = ['sent', 'follow', 'nego'];
+  const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  const fmtD = iso => { if (!iso) return ''; const d = new Date(iso + 'T12:00:00'); return d.getDate() + ' ' + d.toLocaleString('en-US', { month: 'short' }); };
+  const isDue = x => OPEN.includes(x.status || 'sent') && x.follow_date && x.follow_date <= todayISO();
+  const isExpired = x => OPEN.includes(x.status || 'sent') && x.date && addDays(x.date, +(x.validity_days || 7)) < todayISO();
+  const lastFU = x => (x.log || []).filter(l => l.k === 'fu').slice(-1)[0];
+  let hFilter = 'all', hOpen = null, fuOpen = null;
+  function icsFor(x) {
+    const d = (x.follow_date || addDays(todayISO(), 1)).replace(/-/g, '');
+    const ev = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AZEIDK//Quotes//EN', 'BEGIN:VEVENT', 'UID:' + x.id + '-' + d + '@azeidk',
+      'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART;TZID=Asia/Riyadh:' + d + 'T100000', 'DURATION:PT15M',
+      'SUMMARY:متابعة عرض ' + x.quote_no + ' - ' + x.customer, 'DESCRIPTION:SAR ' + money(x.total || 0) + (x.phone ? ' / ' + x.phone : ''),
+      'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:متابعة عرض ' + x.quote_no, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const f = new File([ev], 'followup-' + x.quote_no + '.ics', { type: 'text/calendar' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(() => {}); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click();
+  }
+  function saveQuotes() { LS.set('quotes', quotes); dueBadge(); }
+  function dueBadge() {
+    const n = quotes.filter(isDue).length;
+    const b = document.querySelector('nav.tabs button[data-v=history]');
+    b.innerHTML = 'السجل' + (n ? ` <span class="badge">${n}</span>` : '');
+  }
   function renderHistory() {
     const el = $('histList');
-    if (!quotes.length) { el.innerHTML = '<div class="empty">لسه مفيش عروض محفوظة. أي عرض تعمل له PDF بيتحفظ هنا.</div>'; return; }
-    el.innerHTML = quotes.map(x => `<div class="li" data-id="${x.id}">
-      <div class="grow"><b>${esc(x.quote_no)}</b><div dir="ltr" style="text-align:right">${esc(x.customer)}${x.project ? ' · ' + esc(x.project) : ''} · ${esc(x.date)} · SAR ${money(x.total || 0)}</div></div>
-      <button class="ib" data-h="open" title="فتح وتعديل">✎</button>
-      <button class="ib" data-h="copy" title="نسخة برقم جديد">⧉</button>
-      <button class="ib" data-h="pdf" title="PDF">⇩</button>
-      <button class="ib del" data-h="del" title="حذف">✕</button></div>`).join('');
+    if (!quotes.length) { $('histChips').innerHTML = ''; $('histSum').innerHTML = ''; el.innerHTML = '<div class="empty">لسه مفيش عروض محفوظة. أي عرض تعمل له PDF بيتحفظ هنا.</div>'; return; }
+    const cnt = k => quotes.filter(x => k === 'all' ? true : k === 'due' ? isDue(x) : k === 'open' ? OPEN.includes(x.status || 'sent') : (x.status || 'sent') === k).length;
+    const chips = [['all', 'الكل'], ['due', 'متابعة النهارده'], ['open', 'مفتوحة'], ...Object.entries(ST).map(([k, v]) => [k, v[0]])];
+    $('histChips').innerHTML = chips.map(([k, l]) => `<button class="chip ${hFilter === k ? 'on' : ''} ${k === 'due' && cnt('due') ? 'warn' : ''}" data-f="${k}">${l} <span>${cnt(k)}</span></button>`).join('');
+    const sum = st => r2(quotes.filter(x => st.includes(x.status || 'sent')).reduce((a, x) => a + (x.total || 0), 0));
+    $('histSum').innerHTML = `<div><span>مفتوحة</span><b dir="ltr">SAR ${money(sum(OPEN))}</b></div><div><span>اتقبلت</span><b dir="ltr" style="color:var(--g)">SAR ${money(sum(['won']))}</b></div>`;
+    const qs = norm($('histSearch').value);
+    let rows = quotes.filter(x => {
+      const st = x.status || 'sent';
+      if (hFilter === 'due' && !isDue(x)) return false;
+      if (hFilter === 'open' && !OPEN.includes(st)) return false;
+      if (ST[hFilter] && st !== hFilter) return false;
+      return !qs || norm(x.quote_no + x.customer + (x.project || '') + (x.phone || '')).includes(qs);
+    });
+    rows = rows.slice().sort((a, b) => {
+      const da = isDue(a), db = isDue(b);
+      if (da !== db) return da ? -1 : 1;
+      if (da && db) return a.follow_date < b.follow_date ? -1 : 1;
+      return (b.updated || 0) - (a.updated || 0);
+    });
+    if (!rows.length) { el.innerHTML = '<div class="empty">مفيش عروض بالفلتر ده.</div>'; return; }
+    el.innerHTML = rows.map(x => {
+      const st = x.status || 'sent', [sl, sc, sb] = ST[st], due = isDue(x), op = hOpen === x.id;
+      const fd = OPEN.includes(st) && x.follow_date ? `<span class="fd ${due ? 'due' : ''}">⏰ ${x.follow_date < todayISO() ? 'متأخر · ' : x.follow_date === todayISO() ? 'النهارده · ' : ''}${fmtD(x.follow_date)}</span>` : '';
+      const ex = isExpired(x), lf = lastFU(x), fo = fuOpen === x.id;
+      return `<div class="qrow ${op ? 'op' : ''} ${due ? (x.follow_date < todayISO() ? 'late' : 'today') : ''}" data-id="${x.id}">
+        <div class="qtop" data-h="toggle">
+          <div class="grow"><b dir="ltr">${esc(x.quote_no)}</b> <span class="stb" style="color:${sc};background:${sb}">${sl}</span>${ex ? ' <span class="stb exp">منتهي</span>' : ''} ${fd}
+            <div class="qsub"><bdi>${esc(x.customer)}</bdi>${x.project ? ' · <bdi>' + esc(x.project) + '</bdi>' : ''}</div>
+            <div class="qsub" dir="ltr" style="text-align:right">${esc(x.date)} · SAR ${money(x.total || 0)}</div>
+            ${lf ? `<div class="qsub">آخر متابعة: <span dir="ltr">${new Date(lf.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>${lf.n ? ' · ' + esc(lf.n) : ''}</div>` : ''}</div>
+          <span class="chev">${op ? '▴' : '▾'}</span>
+        </div>
+        ${OPEN.includes(st) && !fo ? `<div class="furow"><button class="btn p" data-h="fu">✓ تابعت</button>${ex ? '<button class="btn o" data-h="copy">↻ تجديد العرض</button>' : ''}</div>` : ''}
+        ${fo ? `<div class="fuform">
+          <div class="lbl2">إيه اللي حصل في المتابعة؟ (اختياري)</div>
+          <textarea data-funote dir="auto" rows="2" placeholder="مثلاً: كلمته، هيرد بعد ما يكلم صاحب المشروع"></textarea>
+          <div class="lbl2">الحالة دلوقتي</div>
+          <div class="stsel">${OPEN.concat(['won', 'lost']).map(k => `<button data-fust="${k}" class="${(fuSt || st) === k ? 'on' : ''}" style="--c:${ST[k][1]};--b:${ST[k][2]}">${ST[k][0]}</button>`).join('')}</div>
+          ${OPEN.includes(fuSt || st) ? `<div class="lbl2">المتابعة الجاية إمتى؟</div>
+          <div class="fdrow"><input type="date" class="ltr" data-funext value="${fuNext}">
+            <button class="ib" data-fuadd="1">+1</button><button class="ib" data-fuadd="3">+3</button><button class="ib" data-fuadd="7">+7</button></div>
+          <label class="cal"><input type="checkbox" data-fucal> أضف تذكير في تقويم الموبايل</label>` : ''}
+          <div class="fdrow" style="margin-top:10px"><button class="btn p" data-h="fusave" style="flex:2">حفظ المتابعة</button><button class="btn w" data-h="fucancel" style="flex:1">إلغاء</button></div>
+        </div>` : ''}
+        ${op ? `<div class="qbody">
+          <div class="lbl2">الحالة</div>
+          <div class="stsel">${Object.entries(ST).map(([k, v]) => `<button data-st="${k}" class="${st === k ? 'on' : ''}" style="--c:${v[1]};--b:${v[2]}">${v[0]}</button>`).join('')}</div>
+          ${OPEN.includes(st) ? `<div class="lbl2">ميعاد المتابعة الجاية</div>
+          <div class="fdrow"><input type="date" class="ltr" data-fd value="${esc(x.follow_date || '')}">
+            <button class="ib" data-add="1">+1</button><button class="ib" data-add="3">+3</button><button class="ib" data-add="7">+7</button></div>` : ''}
+          ${OPEN.includes(st) && x.follow_date ? `<button class="btn w full" data-h="cal" style="margin-top:8px">📅 تذكير في تقويم الموبايل (${fmtD(x.follow_date)})</button>` : ''}
+          <div class="lbl2">ملاحظة</div>
+          <div class="fdrow"><input data-note dir="auto" placeholder="مثلاً: كلمته، طلب خصم 5%"><button class="btn" data-h="note" style="padding:10px 14px">حفظ</button></div>
+          ${(x.log || []).slice().reverse().map(l => `<div class="logl"><span dir="ltr">${new Date(l.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span> ${l.k === 'fu' ? '<b style="color:var(--g)">✓ تابعت</b>' : ''} ${l.s ? `<b style="color:${ST[l.s][1]}">${ST[l.s][0]}</b>` : ''} ${esc(l.n || '')}${l.next ? ` <span class="nx">← الجاية <span dir="ltr">${fmtD(l.next)}</span></span>` : ''}</div>`).join('')}
+          ${x.phone ? `<div class="fdrow" style="margin-top:8px"><a class="btn w" href="tel:${esc(x.phone)}">📞 اتصال</a><a class="btn w" target="_blank" href="https://wa.me/${esc(String(x.phone).replace(/\D/g, '').replace(/^0/, '966'))}">واتساب</a></div>` : ''}
+          <div class="acts2">
+            <button class="btn w" data-h="open">✎ فتح وتعديل</button>
+            <button class="btn w" data-h="copy">${ex ? '↻ تجديد (رقم وتاريخ جديد)' : '⧉ نسخة برقم جديد'}</button>
+            <button class="btn w" data-h="pdf">⇩ PDF</button>
+            <button class="btn d" data-h="del">✕ حذف</button>
+          </div></div>` : ''}
+      </div>`;
+    }).join('');
   }
+  let fuSt = null, fuNext = '';
+  $('histChips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; hFilter = b.dataset.f; renderHistory(); });
+  $('histSearch').addEventListener('input', renderHistory);
+  let fuNoteKeep = '';
+  const keepFuNote = row => { const t = row.querySelector('[data-funote]'); if (t) fuNoteKeep = t.value; };
+  const restoreFuNote = id => { const t = document.querySelector(`.qrow[data-id="${id}"] [data-funote]`); if (t) t.value = fuNoteKeep; };
+  $('histList').addEventListener('change', e => {
+    if (e.target.matches('[data-funext]')) { fuNext = e.target.value; return; }
+    if (!e.target.matches('[data-fd]')) return;
+    const x = quotes.find(z => z.id === e.target.closest('[data-id]').dataset.id);
+    x.follow_date = e.target.value; saveQuotes(); renderHistory();
+  });
   $('histList').addEventListener('click', async e => {
+    const row = e.target.closest('[data-id]'); if (!row) return;
+    const id = row.dataset.id, x = quotes.find(z => z.id === id); if (!x) return;
+    const stb = e.target.closest('[data-st]');
+    if (stb) {
+      const ns = stb.dataset.st; if (ns === (x.status || 'sent')) return;
+      x.status = ns; x.status_at = Date.now(); (x.log = x.log || []).push({ t: Date.now(), s: ns, n: '' });
+      if (OPEN.includes(ns) && (!x.follow_date || x.follow_date < todayISO())) x.follow_date = addDays(todayISO(), ns === 'nego' ? 2 : 3);
+      if (q.id === x.id) { q.status = x.status; saveDraft(); }
+      saveQuotes(); renderHistory(); return;
+    }
+    const fs = e.target.closest('[data-fust]');
+    if (fs) { keepFuNote(row); fuSt = fs.dataset.fust; renderHistory(); restoreFuNote(row.dataset.id); return; }
+    const fa = e.target.closest('[data-fuadd]');
+    if (fa) { keepFuNote(row); fuNext = addDays(todayISO(), +fa.dataset.fuadd); renderHistory(); restoreFuNote(row.dataset.id); return; }
+    const ad = e.target.closest('[data-add]');
+    if (ad) { x.follow_date = addDays(todayISO(), +ad.dataset.add); saveQuotes(); renderHistory(); return; }
     const b = e.target.closest('[data-h]'); if (!b) return;
-    const id = b.closest('[data-id]').dataset.id, x = quotes.find(z => z.id === id); if (!x) return;
     const act = b.dataset.h;
-    if (act === 'del') { if (confirm('حذف العرض ' + x.quote_no + ' من السجل؟')) { quotes = quotes.filter(z => z.id !== id); LS.set('quotes', quotes); renderHistory(); } return; }
+    if (act === 'toggle') { hOpen = hOpen === id ? null : id; renderHistory(); return; }
+    if (act === 'fu') { fuOpen = id; fuSt = null; fuNext = addDays(todayISO(), 3); fuNoteKeep = ''; renderHistory(); return; }
+    if (act === 'fucancel') { fuOpen = null; renderHistory(); return; }
+    if (act === 'cal') { icsFor(x); return; }
+    if (act === 'fusave') {
+      const n = row.querySelector('[data-funote]').value.trim();
+      const ns = fuSt || x.status || 'sent';
+      const nx = OPEN.includes(ns) ? (row.querySelector('[data-funext]').value || addDays(todayISO(), 3)) : '';
+      const cal = OPEN.includes(ns) && row.querySelector('[data-fucal]') && row.querySelector('[data-fucal]').checked;
+      (x.log = x.log || []).push({ t: Date.now(), k: 'fu', s: ns !== (x.status || 'sent') ? ns : '', n, next: nx });
+      if (ns !== (x.status || 'sent')) { x.status = ns; x.status_at = Date.now(); }
+      x.follow_date = nx;
+      if (q.id === x.id) { q.status = x.status; saveDraft(); }
+      fuOpen = null; saveQuotes(); renderHistory(); toast('اتسجلت المتابعة' + (nx ? ' · الجاية ' + fmtD(nx) : ''));
+      if (cal) icsFor(x);
+      return;
+    }
+    if (act === 'note') {
+      const inp = row.querySelector('[data-note]'); const n = inp.value.trim(); if (!n) return;
+      (x.log = x.log || []).push({ t: Date.now(), s: '', n }); saveQuotes(); renderHistory(); toast('اتحفظت الملاحظة'); return;
+    }
+    if (act === 'del') { if (confirm('حذف العرض ' + x.quote_no + ' من السجل؟')) { quotes = quotes.filter(z => z.id !== id); saveQuotes(); renderHistory(); } return; }
     const dirty = !q.issued && q.items.some(it => it.model || it.description || it.unit_price) && q.id !== id;
     if (dirty && !confirm('العرض اللي مفتوح دلوقتي مش محفوظ. تكمل؟')) return;
     if (act === 'open' || act === 'pdf') q = JSON.parse(JSON.stringify(x));
-    if (act === 'copy') { const n = newQuote(); q = { ...JSON.parse(JSON.stringify(x)), id: n.id, quote_no: n.quote_no, date: n.date, issued: false, total: 0 }; q.items.forEach(it => it.uid = uid()); }
+    if (act === 'copy') {
+      const n = newQuote(); q = { ...JSON.parse(JSON.stringify(x)), id: n.id, quote_no: n.quote_no, date: n.date, issued: false, total: 0 };
+      delete q.status; delete q.follow_date; delete q.log; delete q.status_at; q.items.forEach(it => it.uid = uid());
+    }
     saveDraft(); fillHeader(); renderItems(); show('quote');
     if (act === 'pdf') { const r = await makePdf(); if (r) await sharePdf(r); }
     if (act === 'copy') toast('نسخة جديدة برقم ' + q.quote_no);
@@ -1230,7 +1418,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       const ids = new Set(quotes.map(x => x.id)); (d.quotes || []).forEach(x => { if (!ids.has(x.id)) quotes.push(x); });
       quotes.sort((a, b) => (b.updated || 0) - (a.updated || 0));
       if (d.settings) { settings.next = Math.max(settings.next, d.settings.next || 0); settings.prefix = d.settings.prefix || settings.prefix; settings.defaults = Object.assign(settings.defaults, d.settings.defaults || {}); }
-      LS.set('catalog', catalog); LS.set('quotes', quotes); LS.set('settings', settings);
+      LS.set('catalog', catalog); saveQuotes(); LS.set('settings', settings);
       fillSettings(); toast('تم الاستيراد');
     } catch (err) { alert('الملف ده مش نسخة احتياطية صحيحة'); }
     e.target.value = '';
@@ -1246,7 +1434,15 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   }
   document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => show(b.dataset.v));
 
-  fillHeader(); renderItems(); window.QuotePDF.ready();
+  fillHeader(); renderItems(); dueBadge(); window.QuotePDF.ready();
+  (function dueBanner() {
+    const due = quotes.filter(isDue); if (!due.length) return;
+    const late = due.filter(x => x.follow_date < todayISO()).length;
+    const b = $('dueBanner'); b.classList.remove('hidden');
+    b.innerHTML = `⏰ عندك <b>${due.length}</b> ${due.length === 1 ? 'عرض محتاج' : 'عروض محتاجة'} متابعة${late ? ` (منهم ${late} متأخر)` : ''} <button class="btn p" style="padding:6px 12px;font-size:13px">افتح</button>`;
+    b.querySelector('button').onclick = () => { hFilter = 'due'; show('history'); b.classList.add('hidden'); };
+    setTimeout(() => window.scrollTo(0, 0), 50);
+  })();
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     const hadCtl = !!navigator.serviceWorker.controller; let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtl && !reloaded) { reloaded = true; location.reload(); } });
