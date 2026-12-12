@@ -39,6 +39,7 @@ label.f > span { display:block; font-size:15px; color:var(--mute); margin-bottom
 input, textarea, select { width:100%; font:inherit; font-size:17px; padding:10px 11px; border:1px solid #CDD3D0; border-radius:10px; background:#fff; color:var(--ink); }
 input:focus, textarea:focus { outline:2px solid #9CC9AE; border-color:var(--g); }
 input.ltr, textarea.ltr { direction:ltr; text-align:left; }
+input[data-k=model] { font-weight:700; font-size:18px; letter-spacing:.3px; }
 .row { display:flex; gap:8px; }
 .row > * { flex:1; min-width:0; }
 .req { color:var(--red); }
@@ -56,11 +57,15 @@ input.ltr, textarea.ltr { direction:ltr; text-align:left; }
 .ib { border:1px solid var(--line); background:#fff; border-radius:9px; width:36px; height:34px; font-size:16px; color:var(--mute); display:inline-flex; align-items:center; justify-content:center; padding:0; }
 .ib.del { color:var(--red); }
 .ac { position:relative; }
-.sug { position:absolute; z-index:30; left:0; right:0; top:100%; margin-top:4px; background:#fff; border:1px solid #CDD3D0; border-radius:12px;
+.sug { position:relative; margin:-4px 0 10px; background:#fff; border:1px solid #CDD3D0; border-radius:12px;
   box-shadow:0 8px 24px rgba(0,0,0,.14); max-height:300px; overflow:auto; direction:ltr; text-align:left; }
 .sug .s { padding:10px 12px; border-bottom:1px solid var(--line); }
 .sug .s:last-child { border-bottom:0; }
-.sug .s:active, .sug .s.hl { background:#EEF4F0; }
+.sug .s.hl { background:#EEF4F0; }
+.sug .use { float:right; clear:right; margin-top:4px; border:0; background:var(--g); color:#fff; border-radius:8px; padding:5px 12px; font:inherit; font-size:15px; }
+.sug .s::after { content:''; display:block; clear:both; }
+.sug .pr2 { color:var(--g); }
+.sug .hd2 { padding:6px 12px; font-size:14px; color:var(--mute); background:#FAFBFA; direction:rtl; text-align:right; }
 .sug .m { font-weight:700; font-size:14px; }
 .sug .m mark { background:#FFE7C9; color:inherit; border-radius:3px; }
 .sug .ds { font-size:13px; color:var(--mute); margin-top:2px; }
@@ -792,19 +797,21 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     q.items.forEach((itm, idx) => {
       const qty = Number(itm.qty), price = Number(itm.unit_price), line = r2(qty * price);
       subtotal += line;
-      const tl = u.wrap(itm.description || '', 'SB', 10, titleW);
-      const subBits = []; if (itm.brand) subBits.push(itm.brand); if (itm.model) subBits.push('PN ' + itm.model);
-      const sub = subBits.join(' · ');
-      const sl = sub ? u.wrap(sub, 'R', 8.6, titleW) : [];
-      const dl = itm.details ? u.wrap(itm.details, 'R', 8.6, titleW) : [];
-      const ch = tl.length * 12.1 + (sl.length ? 4 + sl.length * 10.41 : 0) + (dl.length ? 4 + dl.length * 10.41 : 0);
+      // line 1: model code (bold), line 2: description, line 3: brand (small grey). No model -> description is the bold line.
+      const hasModel = !!String(itm.model || '').trim();
+      const tl = u.wrap(hasModel ? itm.model : (itm.description || ''), 'SB', 10.5, titleW);
+      const descL = hasModel && itm.description ? u.wrap(itm.description, 'R', 9.2, titleW) : [];
+      const sl = itm.brand ? u.wrap(itm.brand, 'R', 8.4, titleW) : [];
+      const dl = itm.details ? u.wrap(itm.details, 'R', 8.4, titleW) : [];
+      const ch = tl.length * 12.7 + (descL.length ? 3 + descL.length * 11.1 : 0) + (sl.length ? 3 + sl.length * 10.2 : 0) + (dl.length ? 3 + dl.length * 10.2 : 0);
       const rh = 24 + ch;
       const last = idx === q.items.length - 1;
       if (y + rh + 1 > BOTTOM) { y = newPage(); y = tableHeader(doc, u, y); }
       let ty = y + 12;
-      tl.forEach(l => { u.text(l, COL.desc[0] + 6, bl(ty, 10, 12.1), { w: 'SB', size: 10 }); ty += 12.1; });
-      if (sl.length) { ty += 4; sl.forEach(l => { u.text(l, COL.desc[0] + 6, bl(ty, 8.6, 10.41), { size: 8.6, color: C.isub, cs: 0.15 }); ty += 10.41; }); }
-      if (dl.length) { ty += 4; dl.forEach(l => { u.text(l, COL.desc[0] + 6, bl(ty, 8.6, 10.41), { size: 8.6, color: C.isub, cs: 0.15 }); ty += 10.41; }); }
+      tl.forEach(l => { u.text(l, COL.desc[0] + 6, bl(ty, 10.5, 12.7), { w: 'SB', size: 10.5, cs: hasModel ? 0.2 : 0 }); ty += 12.7; });
+      if (descL.length) { ty += 3; descL.forEach(l => { u.text(l, COL.desc[0] + 6, bl(ty, 9.2, 11.1), { size: 9.2, color: C.dark }); ty += 11.1; }); }
+      if (sl.length) { ty += 3; sl.forEach(l => { u.text(l, COL.desc[0] + 6, bl(ty, 8.4, 10.2), { size: 8.4, color: C.isub, cs: 0.15 }); ty += 10.2; }); }
+      if (dl.length) { ty += 3; dl.forEach(l => { u.text(l, COL.desc[0] + 6, bl(ty, 8.4, 10.2), { size: 8.4, color: C.isub, cs: 0.15 }); ty += 10.2; }); }
       const mb = y + rh / 2 + 10 * 0.727 / 2;
       u.text(String(idx + 1), COL.no[0] + 6, mb, { size: 10, color: C.dark });
       u.text(itm.unit || 'Pcs.', (COL.unit[0] + COL.unit[1]) / 2, mb, { size: 10, align: 'center' });
@@ -932,10 +939,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         <button class="ib" data-act="down" ${i === n - 1 ? 'disabled' : ''} title="تحت">↓</button>
         <button class="ib" data-act="dup" title="تكرار">⧉</button>
         <button class="ib del" data-act="del" title="حذف">✕</button></div>
-      <div class="ac"><label class="f"><span>الموديل / PN</span><input class="ltr" data-k="model" value="${esc(it.model)}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DS-2CD..."></label></div>
-      <div class="ac"><label class="f"><span>الوصف (English)</span><input class="ltr" data-k="description" value="${esc(it.description)}" autocomplete="off" placeholder="e.g. 4MP Bullet Camera"></label></div>
+      <div class="ac"><label class="f"><span>الموديل / PN</span><input class="ltr" data-k="model" value="${esc(it.model)}" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="DS-2CD..."></label></div>
+      <div class="ac"><label class="f"><span>الوصف (English)</span><input class="ltr" data-k="description" value="${esc(it.description)}" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="e.g. 4MP Bullet Camera"></label></div>
       <div class="row">
-        <label class="f"><span>البراند</span><input class="ltr" data-k="brand" value="${esc(it.brand)}" list="brandList" autocomplete="off"></label>
+        <label class="f"><span>البراند</span><input class="ltr" data-k="brand" value="${esc(it.brand)}" list="brandList" autocomplete="off" autocorrect="off" spellcheck="false"></label>
         <label class="f" style="flex:.6"><span>الوحدة</span><input class="ltr" data-k="unit" value="${esc(it.unit)}" list="unitList"></label>
       </div>
       <div class="row">
@@ -1027,13 +1034,16 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     if (!sugList.length || (sugList.length === 1 && norm(sugList[0][k]) === nq && norm(it.description) === norm(sugList[0].description))) return closeSug();
     if (!sugEl || sugFor !== input) { closeSug(); sugEl = document.createElement('div'); sugEl.className = 'sug'; input.closest('.ac').appendChild(sugEl); sugFor = input; }
     sugIdx = -1;
-    sugEl.innerHTML = sugList.map((c, i) => `<div class="s" data-i="${i}">
-        ${c.price != null && isFinite(c.price) ? `<span class="pr">${money(c.price)}</span>` : ''}
+    sugEl.innerHTML = `<div class="hd2">اقتراحات من بنودك السابقة، اختار أو كمّل كتابة</div>` + sugList.map((c, i) => `<div class="s" data-i="${i}">
         <div class="m">${hilite(c.model || '—', k === 'model' ? raw : '')}</div>
-        <div class="ds">${hilite(c.description, k === 'description' ? words[0] : '')}${c.brand ? ' · ' + esc(c.brand) : ''}</div></div>`).join('') +
-      `<div class="x" data-i="-1">تجاهل الاقتراحات ✕</div>`;
+        <button class="use" data-use="${i}">استخدم</button>
+        <div class="ds">${hilite(c.description, k === 'description' ? words[0] : '')}${c.brand ? ' · ' + esc(c.brand) : ''}${c.price != null && isFinite(c.price) ? ' · <b class="pr2">SAR ' + money(c.price) + '</b>' : ''}</div></div>`).join('') +
+      `<div class="x">إخفاء الاقتراحات ✕</div>`;
     sugEl.onpointerdown = ev => ev.preventDefault(); // keep focus in the input
-    sugEl.onclick = ev => { const r = ev.target.closest('[data-i]'); if (!r) return; const i = +r.dataset.i; if (i >= 0) pick(it, sugList[i]); closeSug(); };
+    sugEl.onclick = ev => {
+      const u = ev.target.closest('[data-use]'); if (u) { pick(it, sugList[+u.dataset.use]); closeSug(); return; }
+      if (ev.target.closest('.x')) { closeSug(); input.focus(); }
+    };
   }
   function pick(it, c) {
     it.model = c.model; it.description = c.description; it.brand = c.brand || it.brand; it.unit = c.unit || it.unit;
@@ -1050,8 +1060,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault(); sugIdx = Math.max(0, Math.min(rows.length - 1, sugIdx + (e.key === 'ArrowDown' ? 1 : -1)));
       rows.forEach((r, i) => r.classList.toggle('hl', i === sugIdx));
-    } else if (e.key === 'Enter' && sugIdx >= 0) { e.preventDefault(); pick(findItem(e.target), sugList[sugIdx]); closeSug(); }
-    else if (e.key === 'Escape') closeSug();
+    } else if (e.key === 'Escape') closeSug();
   });
   document.addEventListener('focusin', e => { if (sugEl && e.target !== sugFor) closeSug(); });
   document.addEventListener('click', e => { if (sugEl && !sugEl.contains(e.target) && e.target !== sugFor) closeSug(); });
