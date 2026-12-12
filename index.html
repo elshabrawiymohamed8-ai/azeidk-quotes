@@ -172,7 +172,7 @@ details.more summary::-webkit-details-marker { display:none; }
     <div id="ticker" class="ticker hidden"></div>
     <div id="dueBanner" class="dueb hidden"></div>
     <div class="card">
-      <h3>بيانات العرض <button class="btn w" id="newQuote" style="padding:6px 10px;font-size:13px">+ عرض جديد</button></h3>
+      <h3>بيانات العرض <span style="display:flex;gap:6px"><button class="btn w" id="pasteQuote" style="padding:6px 10px;font-size:13px">📋 عرض من Claude</button><button class="btn w" id="newQuote" style="padding:6px 10px;font-size:13px">+ عرض جديد</button></span></h3>
       <div class="row">
         <label class="f"><span>رقم العرض</span><input class="ltr" id="q_no"></label>
         <label class="f"><span>التاريخ</span><input type="date" id="q_date" class="ltr"></label>
@@ -251,7 +251,7 @@ details.more summary::-webkit-details-marker { display:none; }
       <div class="row"><button class="btn p" id="sy_save">حفظ وربط</button><button class="btn w" id="sy_now">مزامنة دلوقتي</button></div>
     </div>
     <div class="card">
-      <h3>نسخة احتياطية <span class="muted" dir="ltr">v20261212.1740</span></h3>
+      <h3>نسخة احتياطية <span class="muted" dir="ltr">v20261212.1753</span></h3>
       <p class="muted">كل البيانات (البنود، العروض، العداد) محفوظة على الموبايل ده بس. خد نسخة احتياطية كل فترة، وتقدر ترجعها على أي جهاز.</p>
       <div class="row">
         <button class="btn" id="bk_export">تصدير نسخة</button>
@@ -1484,7 +1484,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => show(b.dataset.v));
 
   fillHeader(); renderItems(); dueBadge(); window.QuotePDF.ready();
-  if (location.hash.startsWith('#sync=')) {
+  if (/^#azq=/i.test(location.hash) || /AZQ1/.test(location.hash)) {
+    try { const d = decodeAZQ(decodeURIComponent(location.hash)); history.replaceState(null, '', location.pathname); if (d) setTimeout(() => importQuote(d), 300); } catch (e) { alert('لينك العرض ناقص'); }
+  } else if (location.hash.startsWith('#sync=')) {
     settings.syncUrl = decodeURIComponent(location.hash.slice(6)); LS.set('settings', settings);
     history.replaceState(null, '', location.pathname); toast('اتربط الشيت ✓'); queueSync();
   } else if (settings.syncUrl && (LS.get('syncPending', false) || !settings.lastSync || Date.now() - settings.lastSync > 6 * 3600e3)) queueSync();
@@ -1498,6 +1500,33 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     if (n === 2) return 'المتابعة بعد يومين';
     return 'المتابعة بعد ' + n + ' أيام';
   }
+  // ---- import a quote prepared by Claude: "AZQ1:<base64url JSON>" pasted, or #azq=<same> link ----
+  function decodeAZQ(txt) {
+    const m = String(txt || '').match(/AZQ1[:=]([A-Za-z0-9_\-]+)/); if (!m) return null;
+    let b = m[1].replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '=';
+    const bytes = Uint8Array.from(atob(b), c => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  function importQuote(d) {
+    const dirty = !q.issued && q.items.some(it => it.model || it.description || it.unit_price);
+    if (dirty && !confirm('العرض اللي مفتوح دلوقتي مش محفوظ. أفتح عرض Claude مكانه؟')) return;
+    const n = newQuote();
+    const keys = ['customer', 'project', 'attn', 'phone', 'warranty', 'delivery', 'payment', 'validity_days', 'vat_rate', 'notes'];
+    keys.forEach(k => { if (d[k] != null && d[k] !== '') n[k] = d[k]; });
+    n.items = (d.items || []).map(it => ({ uid: uid(), model: it.model || '', description: it.description || '', brand: it.brand || '',
+      qty: it.qty != null ? it.qty : 1, unit: it.unit || 'Pcs.', unit_price: it.unit_price != null ? String(it.unit_price) : '' }));
+    if (!n.items.length) n.items = [blankItem()];
+    if (d.important) n.important = true;
+    q = n; saveDraft(); fillHeader(); renderItems(); show('quote');
+    toast('عرض Claude اتفتح برقم ' + q.quote_no + '. راجعه واضغط مشاركة PDF عشان يتسجل');
+  }
+  $('pasteQuote').onclick = async () => {
+    let txt = '';
+    try { txt = await navigator.clipboard.readText(); } catch (e) {}
+    if (!/AZQ1/.test(txt)) txt = prompt('الصق كود العرض اللي بعته لك Claude (بيبدأ بـ AZQ1):') || '';
+    try { const d = decodeAZQ(txt); if (!d) return alert('مالقيتش كود عرض. انسخ الكود اللي بيبدأ بـ AZQ1 كله.'); importQuote(d); }
+    catch (e) { alert('الكود ناقص أو غلط. انسخه كله تاني.'); }
+  };
   function renderTicker() {
     const t = $('ticker');
     const imp = quotes.filter(x => x.important && OPEN.includes(x.status || 'sent'))
