@@ -96,6 +96,12 @@ details.more summary::-webkit-details-marker { display:none; }
   padding:10px 16px; border-radius:12px; font-size:14px; z-index:50; opacity:0; transition:opacity .2s; pointer-events:none; max-width:90vw; text-align:center; }
 .toast.on { opacity:1; }
 .hidden { display:none !important; }
+body.po .only-quote { display:none !important; }
+body:not(.po) .only-po { display:none !important; }
+.seg { display:flex; background:#E6EBE8; border-radius:12px; padding:4px; margin-bottom:12px; }
+.seg button { flex:1; border:0; background:none; padding:9px; border-radius:9px; font:inherit; font-size:14px; color:var(--mute); }
+.seg button.on { background:#fff; color:var(--g); font-weight:700; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+body.po header.top::before { background:linear-gradient(90deg,#0E6B34,#D8822F); }
 .badge { background:var(--red); color:#fff; border-radius:9px; padding:0 6px; font-size:11px; font-weight:700; margin-inline-start:2px; }
 .chips { display:flex; gap:6px; overflow-x:auto; padding:4px 0 8px; scrollbar-width:none; }
 .chips::-webkit-scrollbar { display:none; }
@@ -160,6 +166,7 @@ details.more summary::-webkit-details-marker { display:none; }
   <div class="t"><b>عروض الأسعار</b><span id="hdrNo"></span></div>
   <nav class="tabs">
     <button data-v="quote" class="on">العرض</button>
+    <button data-v="po">PO</button>
     <button data-v="history">السجل</button>
     <button data-v="items">البنود</button>
     <button data-v="settings">⚙︎</button>
@@ -169,30 +176,34 @@ details.more summary::-webkit-details-marker { display:none; }
 <main>
   <!-- QUOTE VIEW -->
   <section id="v-quote">
-    <div id="ticker" class="ticker hidden"></div>
-    <div id="dueBanner" class="dueb hidden"></div>
+    <div class="only-quote"><div id="ticker" class="ticker hidden"></div>
+    <div id="dueBanner" class="dueb hidden"></div></div>
     <div class="card">
-      <h3>بيانات العرض <span style="display:flex;gap:6px"><button class="btn w" id="pasteQuote" style="padding:6px 10px;font-size:13px">📋 عرض من Claude</button><button class="btn w" id="newQuote" style="padding:6px 10px;font-size:13px">+ عرض جديد</button></span></h3>
+      <h3><span id="cardTitle">بيانات العرض</span> <span style="display:flex;gap:6px"><button class="btn w only-quote" id="pasteQuote" style="padding:6px 10px;font-size:13px">📋 عرض من Claude</button><button class="btn w" id="newQuote" style="padding:6px 10px;font-size:13px">+ عرض جديد</button></span></h3>
       <div class="row">
-        <label class="f"><span>رقم العرض</span><input class="ltr" id="q_no"></label>
+        <label class="f"><span id="lblNo">رقم العرض</span><input class="ltr" id="q_no"></label>
         <label class="f"><span>التاريخ</span><input type="date" id="q_date" class="ltr"></label>
       </div>
-      <label class="f"><span>اسم العميل <b class="req">*</b></span><input id="q_customer" dir="auto" autocomplete="off" list="custList"></label>
+      <label class="f"><span><span id="lblCust">اسم العميل</span> <b class="req">*</b></span><input id="q_customer" dir="auto" autocomplete="off" list="custList"></label>
       <datalist id="custList"></datalist>
-      <label class="f"><span>اسم المشروع (اختياري)</span><input id="q_project" dir="auto"></label>
+      <label class="f"><span id="lblProj">اسم المشروع (اختياري)</span><input id="q_project" dir="auto"></label>
       <div class="row">
         <label class="f"><span>Attn (اختياري)</span><input id="q_attn" dir="auto"></label>
-        <label class="f"><span>تليفون العميل (اختياري)</span><input id="q_phone" class="ltr" inputmode="tel"></label>
+        <label class="f"><span id="lblPhone">تليفون العميل (اختياري)</span><input id="q_phone" class="ltr" inputmode="tel"></label>
+      </div>
+      <div class="row only-po">
+        <label class="f"><span>إيميل المورد (اختياري)</span><input id="q_email" class="ltr" inputmode="email"></label>
+        <label class="f"><span>مطلوب التسليم يوم (اختياري)</span><input type="date" id="q_ddate" class="ltr"></label>
       </div>
       <details class="more">
-        <summary>▾ الشروط (ضمان، توريد، دفع، صلاحية، ضريبة، ملاحظة)</summary>
+        <summary id="lblTerms">▾ الشروط (ضمان، توريد، دفع، صلاحية، ضريبة، ملاحظة)</summary>
         <div class="row">
-          <label class="f"><span>Warranty</span><input class="ltr" id="q_warranty"></label>
-          <label class="f"><span>Delivery</span><input class="ltr" id="q_delivery"></label>
+          <label class="f only-quote"><span>Warranty</span><input class="ltr" id="q_warranty"></label>
+          <label class="f"><span id="lblDelivery">Delivery</span><input class="ltr" id="q_delivery"></label>
         </div>
         <label class="f"><span>Payment</span><input class="ltr" id="q_payment"></label>
         <div class="row">
-          <label class="f"><span>الصلاحية (أيام)</span><input class="ltr" id="q_validity" inputmode="numeric"></label>
+          <label class="f only-quote"><span>الصلاحية (أيام)</span><input class="ltr" id="q_validity" inputmode="numeric"></label>
           <label class="f"><span>VAT %</span><input class="ltr" id="q_vat" inputmode="decimal"></label>
         </div>
         <label class="f"><span>ملاحظة (Note)</span><textarea class="ltr" id="q_notes" rows="3"></textarea></label>
@@ -206,7 +217,9 @@ details.more summary::-webkit-details-marker { display:none; }
 
   <!-- HISTORY VIEW -->
   <section id="v-history" class="hidden">
-    <div class="card"><h3>متابعة العروض</h3>
+    <div class="seg" id="histKind"><button data-k="quote" class="on">عروض الأسعار</button><button data-k="po">أوامر الشراء</button></div>
+    <div class="card hidden" id="histP"><h3>أوامر الشراء</h3><input id="poSearch" dir="auto" placeholder="بحث بالرقم أو المورد" style="margin:4px 0 6px"><div id="poList"></div></div>
+    <div class="card" id="histQ"><h3>متابعة العروض</h3>
       <div class="hsum" id="histSum"></div>
       <div class="chips" id="histChips"></div>
       <input id="histSearch" dir="auto" placeholder="بحث برقم العرض أو العميل أو المشروع" style="margin:4px 0 6px">
@@ -228,6 +241,8 @@ details.more summary::-webkit-details-marker { display:none; }
       <h3>الترقيم</h3>
       <label class="f"><span>بادئة الرقم</span><input class="ltr" id="s_prefix"></label>
       <label class="f"><span>رقم العرض الجديد الجاي</span><input class="ltr" id="s_next" inputmode="numeric"></label>
+      <div class="row"><label class="f"><span>بادئة أمر الشراء</span><input class="ltr" id="s_poprefix"></label>
+      <label class="f"><span>رقم الـ PO الجاي</span><input class="ltr" id="s_ponext" inputmode="numeric"></label></div>
       <button class="btn p full" id="s_save">حفظ</button>
     </div>
     <div class="card">
@@ -251,7 +266,7 @@ details.more summary::-webkit-details-marker { display:none; }
       <div class="row"><button class="btn p" id="sy_save">حفظ وربط</button><button class="btn w" id="sy_now">مزامنة دلوقتي</button></div>
     </div>
     <div class="card">
-      <h3>نسخة احتياطية <span class="muted" dir="ltr">v20261212.1753</span></h3>
+      <h3>نسخة احتياطية <span class="muted" dir="ltr">v20261215.1208</span></h3>
       <p class="muted">كل البيانات (البنود، العروض، العداد) محفوظة على الموبايل ده بس. خد نسخة احتياطية كل فترة، وتقدر ترجعها على أي جهاز.</p>
       <div class="row">
         <button class="btn" id="bk_export">تصدير نسخة</button>
@@ -825,7 +840,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 
     // header
     doc.addImage(ASSETS.logo, 'PNG', 40, 28.5, 82.5, 82.5 * 324 / 330, 'logo', 'FAST');
-    u.text('QUOTATION', MR, 38 + 23 * 0.969, { w: 'D', size: 23, color: C.green2, align: 'right', cs: 4.6 });
+    const PO = q.kind === 'po';
+    if (PO) u.text('PURCHASE ORDER', MR, 40 + 20 * 0.969, { w: 'D', size: 20, color: C.green2, align: 'right', cs: 3.2 });
+    else u.text('QUOTATION', MR, 38 + 23 * 0.969, { w: 'D', size: 23, color: C.green2, align: 'right', cs: 4.6 });
     u.rect(MR - 41, 71, 41, 2.4, C.orange);
     u.text('GENERAL CONTRACTING · MEP SOLUTIONS', MR, 84 + 7.6 * 0.969, { size: 7.6, color: C.subt, align: 'right', cs: 1.25 });
     u.hline(ML, MR, 120, 0.6, C.line);
@@ -833,22 +850,25 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     // prepared for
     const it = 120.6 + 18;
     const bl = (top, size, lh) => top + (lh - size * 1.21) / 2 + size * 0.969;
-    u.text('PREPARED FOR', ML, bl(it, 6.8, 6.8 * 1.21), { w: 'B', size: 6.8, color: C.green3, cs: 1.3 });
+    u.text(PO ? 'SUPPLIER' : 'PREPARED FOR', ML, bl(it, 6.8, 6.8 * 1.21), { w: 'B', size: 6.8, color: C.green3, cs: 1.3 });
     let py = it + 6.8 * 1.21 + 6;
     const custLines = u.wrap(q.customer, 'M', 13, 250).filter(Boolean);
     custLines.forEach((l, i) => u.text(l, ML, bl(py + i * 15.73, 13, 15.73), { w: 'M', size: 13, color: C.ink }));
     py += custLines.length * 15.73;
     const extra = [];
-    if (q.project) extra.push([q.project, 5]);
+    if (q.project && !PO) extra.push([q.project, 5]);
     if (q.attn) extra.push(['Attn: ' + q.attn, 6]);
     if (q.phone) extra.push(['Tel: ' + q.phone, 6]);
+    if (q.email) extra.push(['Email: ' + q.email, 6]);
     for (const [s, mt] of extra) {
       py += mt;
       for (const l of u.wrap(s, 'R', 9.6, 250)) { u.text(l, ML, bl(py, 9.6, 11.62), { size: 9.6, color: C.dark }); py += 11.62; }
     }
     // meta
     const mx = MR - 237.5; let my = it - 4;
-    const meta = [['Quotation No.', q.quote_no], ['Date', q.date_str], ['Valid for', q.validity_days + ' days']];
+    const meta = PO ? [['PO No.', q.quote_no], ['Date', q.date_str]] : [['Quotation No.', q.quote_no], ['Date', q.date_str], ['Valid for', q.validity_days + ' days']];
+    if (PO && q.delivery_date_str) meta.push(['Delivery by', q.delivery_date_str]);
+    if (PO && q.project) meta.push(['Your ref.', q.project]);
     meta.forEach(([k, v], i) => {
       const b = bl(my + 7.6, 9.6, 11.62);
       u.text(k, mx, b, { size: 9.6, color: C.mute });
@@ -874,10 +894,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       const sl = itm.brand ? u.wrap(itm.brand, 'R', 8.4, titleW) : [];
       const dl = itm.details ? u.wrap(itm.details, 'R', 8.4, titleW) : [];
       const ch = tl.length * 12.7 + (descL.length ? 3 + descL.length * 11.1 : 0) + (sl.length ? 3 + sl.length * 10.2 : 0) + (dl.length ? 3 + dl.length * 10.2 : 0);
-      const rh = 24 + ch;
+      const pad = q.kind === 'po' ? 8 : 12, rh = pad * 2 + ch;
       const last = idx === q.items.length - 1;
       if (y + rh + 1 > BOTTOM) { y = newPage(); y = tableHeader(doc, u, y); }
-      let ty = y + 12;
+      let ty = y + pad;
       tl.forEach(l => { u.text(l, COL.desc[0] + 6, bl(ty, 10.5, 12.7), { w: 'SB', size: 10.5, cs: hasModel ? 0.2 : 0 }); ty += 12.7; });
       if (descL.length) { ty += 3; descL.forEach(l => { u.text(l, COL.desc[0] + 6, bl(ty, 9.2, 11.1), { size: 9.2, color: C.dark }); ty += 11.1; }); }
       if (sl.length) { ty += 3; sl.forEach(l => { u.text(l, COL.desc[0] + 6, bl(ty, 8.4, 10.2), { size: 8.4, color: C.isub, cs: 0.15 }); ty += 10.2; }); }
@@ -924,7 +944,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     u.text('TERMS & NOTES', ML, bl(sy, 6.8, 8.23), { w: 'B', size: 6.8, color: C.green3, cs: 1.3 });
     sy += 8.23 + 9;
     const tb = bl(sy, 9.6, 11.62);
-    const parts = [['Warranty:', q.warranty], ['Delivery:', q.delivery], ['Payment:', q.payment]].filter(p => p[1]);
+    const parts = (PO ? [['Deliver to:', q.delivery], ['Payment:', q.payment]] : [['Warranty:', q.warranty], ['Delivery:', q.delivery], ['Payment:', q.payment]]).filter(p => p[1]);
     const ws = parts.map(([k, v]) => u.width(k + ' ', 'R', 9.6) + u.width(v, 'R', 9.6));
     const gap = parts.length > 1 ? (CW - ws.reduce((a, b) => a + b, 0)) / (parts.length - 1) : 0;
     let px = ML;
@@ -939,7 +959,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       sy += 9;
       notes.forEach(l => { u.text(l, ML, bl(sy, 9.4, 14.6), { size: 9.4, color: C.notes }); sy += 14.6; });
     }
-    doc.setProperties({ title: 'Quotation ' + q.quote_no, author: 'AZEIDK', creator: 'AZEIDK Quotations' });
+    doc.setProperties({ title: (PO ? 'Purchase Order ' : 'Quotation ') + q.quote_no, author: 'AZEIDK', creator: 'AZEIDK Quotations' });
     return { doc, subtotal, vat, total };
   }
 
@@ -959,6 +979,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   };
   const settings = Object.assign({ prefix: 'MB-AZ-', next: 1307, defaults: { ...DEF_TERMS } }, LS.get('settings', {}));
   settings.defaults = Object.assign({ ...DEF_TERMS }, settings.defaults || {});
+  const DEF_PO = { delivery: 'Azeidk Projects Dept., Jeddah', payment: 'As agreed', vat_rate: 15,
+    notes: 'Please confirm receipt of this PO and the delivery date. Your invoice must quote the PO number.' };
+  settings.poPrefix = settings.poPrefix || 'MB-PO-'; settings.poNext = settings.poNext || 1001;
+  settings.poDefaults = Object.assign({ ...DEF_PO }, settings.poDefaults || {});
+  let pos = LS.get('pos', []);
+  let mode = 'quote'; // 'quote' | 'po' : which document the editor holds
   let catalog = LS.get('catalog', {});
   let quotes = LS.get('quotes', []);
   let q = LS.get('draft', null);
@@ -985,19 +1011,44 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       items: [blankItem()], issued: false
     };
   }
+  function newPO() {
+    const d = settings.poDefaults;
+    return { id: uid(), kind: 'po', quote_no: settings.poPrefix + settings.poNext, date: todayISO(), customer: '', project: '', attn: '', phone: '', email: '',
+      delivery_date: '', delivery: d.delivery, payment: d.payment, vat_rate: d.vat_rate, notes: d.notes, items: [blankItem()], issued: false };
+  }
   if (!q) q = newQuote();
-  const saveDraft = () => LS.set('draft', q);
+  const saveDraft = () => LS.set(mode === 'po' ? 'podraft' : 'draft', q);
+  const PF = () => mode === 'po' ? 'cost' : 'price'; // purchase prices never mix with selling prices
+  function setMode(m) {
+    if (m === mode) return;
+    saveDraft(); closeSug();
+    mode = m;
+    q = m === 'po' ? (LS.get('podraft', null) || newPO()) : (LS.get('draft', null) || newQuote());
+    document.body.classList.toggle('po', m === 'po');
+    fillHeader(); renderItems();
+  }
 
   // ---------- header fields ----------
   const F = { q_no: 'quote_no', q_date: 'date', q_customer: 'customer', q_project: 'project', q_attn: 'attn', q_phone: 'phone',
-    q_warranty: 'warranty', q_delivery: 'delivery', q_payment: 'payment', q_validity: 'validity_days', q_vat: 'vat_rate', q_notes: 'notes' };
+    q_warranty: 'warranty', q_delivery: 'delivery', q_payment: 'payment', q_validity: 'validity_days', q_vat: 'vat_rate', q_notes: 'notes',
+    q_email: 'email', q_ddate: 'delivery_date' };
   function fillHeader() {
     for (const id in F) $(id).value = q[F[id]] == null ? '' : q[F[id]];
     $('hdrNo').textContent = q.quote_no + (q.issued ? ' · محفوظ' : '');
-    $('custList').innerHTML = [...new Set(quotes.map(x => x.customer).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('');
+    $('custList').innerHTML = [...new Set((mode === 'po' ? pos : quotes).map(x => x.customer).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('');
+    $('lblCust').textContent = mode === 'po' ? 'اسم المورد' : 'اسم العميل';
+    $('lblProj').textContent = mode === 'po' ? 'مرجع المورد / رقم عرضه (اختياري)' : 'اسم المشروع (اختياري)';
+    $('lblPhone').textContent = mode === 'po' ? 'تليفون المورد (اختياري)' : 'تليفون العميل (اختياري)';
+    $('lblDelivery').textContent = mode === 'po' ? 'Deliver to' : 'Delivery';
+    $('cardTitle').textContent = mode === 'po' ? 'أمر شراء (PO)' : 'بيانات العرض';
+    $('lblNo').textContent = mode === 'po' ? 'رقم الـ PO' : 'رقم العرض';
+    $('newQuote').textContent = mode === 'po' ? '+ PO جديد' : '+ عرض جديد';
+    $('lblTerms').textContent = mode === 'po' ? '▾ الشروط (التسليم، الدفع، الضريبة، ملاحظة)' : '▾ الشروط (ضمان، توريد، دفع، صلاحية، ضريبة، ملاحظة)';
   }
   for (const id in F) $(id).addEventListener('input', e => {
-    q[F[id]] = e.target.value; if (id === 'q_no') $('hdrNo').textContent = q.quote_no; if (id === 'q_vat') totals(); saveDraft();
+    q[F[id]] = e.target.value;
+    if (id === 'q_customer' && mode === 'po') { const s0 = pos.find(x => x.customer === q.customer); if (s0) ['attn', 'phone', 'email'].forEach(k => { if (!q[k] && s0[k]) { q[k] = s0[k]; $('q_' + k).value = s0[k]; } }); }
+    if (id === 'q_no') $('hdrNo').textContent = q.quote_no; if (id === 'q_vat') totals(); saveDraft();
   });
 
   // ---------- items ----------
@@ -1074,7 +1125,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     const prev = catalog[key] || { used: 0 };
     const price = num(it.unit_price);
     catalog[key] = { model: String(it.model || '').trim(), description: String(it.description).trim(), brand: String(it.brand || '').trim(),
-      unit: it.unit || 'Pcs.', price: isFinite(price) ? price : prev.price, used: prev.used || 0, updated: Date.now() };
+      unit: it.unit || 'Pcs.', price: prev.price, cost: prev.cost, used: prev.used || 0, updated: Date.now() };
+    if (isFinite(price)) catalog[key][PF()] = price;
     LS.set('catalog', catalog);
   }
   let sugEl = null, sugFor = null, sugIdx = -1, sugList = [];
@@ -1110,7 +1162,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     sugEl.innerHTML = `<div class="hd2">اقتراحات من بنودك السابقة، اختار أو كمّل كتابة</div>` + sugList.map((c, i) => `<div class="s" data-i="${i}">
         <div class="m">${hilite(c.model || '—', k === 'model' ? raw : '')}</div>
         <button class="use" data-use="${i}">استخدم</button>
-        <div class="ds">${hilite(c.description, k === 'description' ? words[0] : '')}${c.brand ? ' · ' + esc(c.brand) : ''}${c.price != null && isFinite(c.price) ? ' · <b class="pr2">SAR ' + money(c.price) + '</b>' : ''}</div></div>`).join('') +
+        <div class="ds">${hilite(c.description, k === 'description' ? words[0] : '')}${c.brand ? ' · ' + esc(c.brand) : ''}${c[PF()] != null && isFinite(c[PF()]) ? ' · <b class="pr2">' + (mode === 'po' ? 'شراء ' : '') + 'SAR ' + money(c[PF()]) + '</b>' : ''}</div></div>`).join('') +
       `<div class="x">إخفاء الاقتراحات ✕</div>`;
     sugEl.onpointerdown = ev => ev.preventDefault(); // keep focus in the input
     sugEl.onclick = ev => {
@@ -1120,7 +1172,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   }
   function pick(it, c) {
     it.model = c.model; it.description = c.description; it.brand = c.brand || it.brand; it.unit = c.unit || it.unit;
-    if (c.price != null && isFinite(c.price)) it.unit_price = String(c.price);
+    if (c[PF()] != null && isFinite(c[PF()])) it.unit_price = String(c[PF()]);
     const card = box.querySelector(`[data-uid="${it.uid}"]`);
     ['model', 'description', 'brand', 'unit', 'unit_price'].forEach(k => { card.querySelector(`[data-k=${k}]`).value = it[k]; });
     card.querySelector('[data-lt]').textContent = money(lineTotal(it));
@@ -1142,7 +1194,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   // ---------- validation + PDF ----------
   function cleanQuote() {
     const errs = [];
-    if (!String(q.customer || '').trim()) errs.push('اكتب اسم العميل');
+    if (!String(q.customer || '').trim()) errs.push(mode === 'po' ? 'اكتب اسم المورد' : 'اكتب اسم العميل');
     const items = [];
     q.items.forEach((it, i) => {
       const empty = !it.model && !it.description && !it.unit_price;
@@ -1156,12 +1208,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     });
     if (!items.length) errs.push('ضيف بند واحد على الأقل');
     if (errs.length) { alert(errs.join('\n')); return null; }
-    const d = new Date((q.date || todayISO()) + 'T12:00:00');
-    const date_str = d.getDate() + ' ' + d.toLocaleString('en-US', { month: 'long' }) + ' ' + d.getFullYear();
+    const longD = iso => { const d = new Date(iso + 'T12:00:00'); return d.getDate() + ' ' + d.toLocaleString('en-US', { month: 'long' }) + ' ' + d.getFullYear(); };
+    const date_str = longD(q.date || todayISO());
     const vat = num(q.vat_rate), val = num(q.validity_days);
     return { quote_no: String(q.quote_no || '').trim(), date_str, customer: q.customer.trim(), project: (q.project || '').trim(),
       attn: (q.attn || '').trim(), phone: (q.phone || '').trim(), warranty: q.warranty, delivery: q.delivery, payment: q.payment,
-      validity_days: isFinite(val) ? val : 7, vat_rate: isFinite(vat) ? vat : 15, notes: q.notes, items };
+      validity_days: isFinite(val) ? val : 7, vat_rate: isFinite(vat) ? vat : 15, notes: q.notes, items,
+      kind: mode === 'po' ? 'po' : 'quote', email: (q.email || '').trim(), delivery_date_str: q.delivery_date ? longD(q.delivery_date) : '' };
   }
   async function makePdf() {
     const c = cleanQuote(); if (!c) return null;
@@ -1169,7 +1222,23 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     const r = window.QuotePDF.build(c);
     return { ...r, c, blob: r.doc.output('blob') };
   }
+  function issuePO(total) {
+    q.items.forEach(remember);
+    if (!q.issued) {
+      const m = String(q.quote_no).match(/(\d+)\s*$/);
+      if (m && String(q.quote_no).startsWith(settings.poPrefix)) settings.poNext = Math.max(settings.poNext, +m[1] + 1);
+      LS.set('settings', settings);
+    }
+    q.issued = true; q.total = total; q.updated = Date.now();
+    const i = pos.findIndex(x => x.id === q.id);
+    const snap = JSON.parse(JSON.stringify(q));
+    if (i >= 0) { if (pos[i].status) snap.status = pos[i].status; } else snap.status = 'sent';
+    q.status = snap.status;
+    if (i >= 0) pos[i] = snap; else pos.unshift(snap);
+    LS.set('pos', pos); saveDraft(); fillHeader();
+  }
   function issue(total) {
+    if (mode === 'po') return issuePO(total);
     q.items.forEach(remember);
     q.items.forEach(it => { const k = catKey(it); if (k && catalog[k]) catalog[k].used = (catalog[k].used || 0) + (q.issued ? 0 : 1); });
     LS.set('catalog', catalog);
@@ -1192,7 +1261,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   async function sharePdf(r) {
     const file = new File([r.blob], fname(r.c), { type: 'application/pdf' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: 'Quotation ' + r.c.quote_no }); return; }
+      try { await navigator.share({ files: [file], title: (r.c.kind === 'po' ? 'Purchase Order ' : 'Quotation ') + r.c.quote_no }); return; }
       catch (e) { if (e.name === 'AbortError') return; }
     }
     const a = document.createElement('a'); a.href = URL.createObjectURL(r.blob); a.download = fname(r.c);
@@ -1201,7 +1270,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   }
   $('share').onclick = async () => {
     const r = await makePdf(); if (!r) return;
-    issue(r.total); toast('اتحفظ العرض \u2066' + r.c.quote_no + '\u2069');
+    issue(r.total); toast((mode === 'po' ? 'اتحفظ أمر الشراء \u2066' : 'اتحفظ العرض \u2066') + r.c.quote_no + '\u2069');
     await sharePdf(r);
   };
   $('preview').onclick = async () => {
@@ -1212,6 +1281,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     if (w) w.location.href = url; else location.href = url;
   };
   $('newQuote').onclick = () => {
+    if (mode === 'po') {
+      const dirtyP = !q.issued && q.items.some(it => it.model || it.description || it.unit_price);
+      if (dirtyP && !confirm('أمر الشراء الحالي مش محفوظ. تبدأ واحد جديد برضه؟')) return;
+      q = newPO(); saveDraft(); fillHeader(); renderItems(); window.scrollTo(0, 0); return;
+    }
     const dirty = !q.issued && q.items.some(it => it.model || it.description || it.unit_price);
     if (dirty && !confirm('العرض الحالي مش محفوظ (ماعملتش له PDF). تبدأ عرض جديد برضه؟')) return;
     q = newQuote(); saveDraft(); fillHeader(); renderItems(); window.scrollTo(0, 0);
@@ -1264,7 +1338,43 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     const b = document.querySelector('nav.tabs button[data-v=history]');
     b.innerHTML = 'السجل' + (n ? ` <span class="badge">${n}</span>` : '');
   }
+  let histKind = 'quote';
+  const PST = { sent: ['اتبعت', '#2F6FB0', '#E7F0FA'], confirmed: ['اتأكد', '#7A4CC2', '#F1EAFB'], received: ['اتسلّم ✓', '#026B33', '#E3F3E9'], cancelled: ['اتلغى', '#B5251C', '#FBEAE8'] };
+  function renderPOs() {
+    const el = $('poList'), qs = norm($('poSearch').value);
+    const rows = pos.filter(x => !qs || norm(x.quote_no + x.customer + (x.project || '')).includes(qs));
+    if (!pos.length) { el.innerHTML = '<div class="empty">لسه مفيش أوامر شراء. أي PO تعمل له PDF بيتحفظ هنا.</div>'; return; }
+    el.innerHTML = rows.map(x => {
+      const st = x.status || 'sent', [sl, sc, sb] = PST[st];
+      return `<div class="qrow" data-po="${x.id}"><div class="qtop" style="cursor:default"><div class="grow">
+        <b dir="ltr">${esc(x.quote_no)}</b> <span class="stb" style="color:${sc};background:${sb}">${sl}</span>
+        <div class="qsub"><bdi>${esc(x.customer)}</bdi>${x.project ? ' · <bdi>' + esc(x.project) + '</bdi>' : ''}</div>
+        <div class="qsub" dir="ltr" style="text-align:right">${esc(x.date)}${x.delivery_date ? ' → ' + esc(x.delivery_date) : ''} · SAR ${money(x.total || 0)}</div></div></div>
+        <div class="stsel" style="margin-bottom:8px">${Object.entries(PST).map(([k, v]) => `<button data-pst="${k}" class="${st === k ? 'on' : ''}" style="--c:${v[1]};--b:${v[2]}">${v[0]}</button>`).join('')}</div>
+        <div class="acts2" style="margin:0 0 12px"><button class="btn w" data-p="open">✎ فتح وتعديل</button><button class="btn w" data-p="copy">⧉ نسخة برقم جديد</button>
+        <button class="btn w" data-p="pdf">⇩ PDF</button><button class="btn d" data-p="del">✕ حذف</button></div></div>`;
+    }).join('') || '<div class="empty">مفيش نتايج.</div>';
+  }
+  $('poSearch').addEventListener('input', renderPOs);
+  $('poList').addEventListener('click', async e => {
+    const row = e.target.closest('[data-po]'); if (!row) return;
+    const x = pos.find(z => z.id === row.dataset.po); if (!x) return;
+    const sb = e.target.closest('[data-pst]');
+    if (sb) { x.status = sb.dataset.pst; LS.set('pos', pos); renderPOs(); return; }
+    const b = e.target.closest('[data-p]'); if (!b) return;
+    const act = b.dataset.p;
+    if (act === 'del') { if (confirm('حذف ' + x.quote_no + '؟')) { pos = pos.filter(z => z.id !== x.id); LS.set('pos', pos); renderPOs(); } return; }
+    show('po');
+    if (act === 'open' || act === 'pdf') q = JSON.parse(JSON.stringify(x));
+    if (act === 'copy') { const n = newPO(); q = { ...JSON.parse(JSON.stringify(x)), id: n.id, quote_no: n.quote_no, date: n.date, issued: false, total: 0 }; delete q.status; q.items.forEach(it => it.uid = uid()); }
+    saveDraft(); fillHeader(); renderItems();
+    if (act === 'pdf') { const r = await makePdf(); if (r) await sharePdf(r); }
+  });
+  document.querySelectorAll('#histKind button').forEach(b => b.onclick = () => { histKind = b.dataset.k; renderHistory(); });
   function renderHistory() {
+    document.querySelectorAll('#histKind button').forEach(b => b.classList.toggle('on', b.dataset.k === histKind));
+    $('histQ').classList.toggle('hidden', histKind !== 'quote'); $('histP').classList.toggle('hidden', histKind !== 'po');
+    if (histKind === 'po') return renderPOs();
     const el = $('histList');
     if (!quotes.length) { $('histChips').innerHTML = ''; $('histSum').innerHTML = ''; el.innerHTML = '<div class="empty">لسه مفيش عروض محفوظة. أي عرض تعمل له PDF بيتحفظ هنا.</div>'; return; }
     const cnt = k => quotes.filter(x => k === 'all' ? true : k === 'imp' ? !!x.important : k === 'due' ? isDue(x) : k === 'open' ? OPEN.includes(x.status || 'sent') : (x.status || 'sent') === k).length;
@@ -1388,6 +1498,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       (x.log = x.log || []).push({ t: Date.now(), s: '', n }); saveQuotes(); renderHistory(); toast('اتحفظت الملاحظة'); return;
     }
     if (act === 'del') { if (confirm('حذف العرض ' + x.quote_no + ' من السجل؟')) { quotes = quotes.filter(z => z.id !== id); saveQuotes(); renderHistory(); } return; }
+    setMode('quote');
     const dirty = !q.issued && q.items.some(it => it.model || it.description || it.unit_price) && q.id !== id;
     if (dirty && !confirm('العرض اللي مفتوح دلوقتي مش محفوظ. تكمل؟')) return;
     if (act === 'open' || act === 'pdf') q = JSON.parse(JSON.stringify(x));
@@ -1426,6 +1537,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   // ---------- settings ----------
   function fillSettings() {
     $('s_prefix').value = settings.prefix; $('s_next').value = settings.next;
+    $('s_poprefix').value = settings.poPrefix; $('s_ponext').value = settings.poNext;
     $('sy_url').value = settings.syncUrl || '';
     $('sy_state').textContent = settings.syncUrl ? (settings.lastSync ? 'آخر مزامنة: ' + new Date(settings.lastSync).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'مربوط، لسه ماحصلش مزامنة') : 'مش مربوط';
     const d = settings.defaults;
@@ -1434,8 +1546,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   }
   $('s_save').onclick = () => {
     const n = num($('s_next').value); if (!(n > 0)) return alert('رقم غلط');
-    settings.prefix = $('s_prefix').value.trim(); settings.next = Math.floor(n); LS.set('settings', settings);
-    if (!q.issued) { q.quote_no = settings.prefix + settings.next; saveDraft(); fillHeader(); }
+    settings.prefix = $('s_prefix').value.trim(); settings.next = Math.floor(n);
+    const pn = num($('s_ponext').value); if (pn > 0) settings.poNext = Math.floor(pn); settings.poPrefix = $('s_poprefix').value.trim() || 'MB-PO-';
+    LS.set('settings', settings);
+    if (mode === 'po' && !q.issued) { q.quote_no = settings.poPrefix + settings.poNext; saveDraft(); fillHeader(); }
+    if (mode === 'quote' && !q.issued) { q.quote_no = settings.prefix + settings.next; saveDraft(); fillHeader(); }
     toast('اتحفظ. العرض الجاي: ' + settings.prefix + settings.next);
   };
   $('sy_save').onclick = () => {
@@ -1451,7 +1566,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     LS.set('settings', settings); toast('اتحفظت الشروط الافتراضية');
   };
   $('bk_export').onclick = () => {
-    const data = JSON.stringify({ app: 'azeidk-quotes', version: 1, exported: new Date().toISOString(), settings, catalog, quotes, draft: q }, null, 1);
+    const data = JSON.stringify({ app: 'azeidk-quotes', version: 2, exported: new Date().toISOString(), settings, catalog, quotes, pos, draft: LS.get('draft', null), podraft: LS.get('podraft', null) }, null, 1);
     const blob = new Blob([data], { type: 'application/json' });
     const f = new File([blob], 'AZEIDK-quotes-backup-' + todayISO() + '.json', { type: 'application/json' });
     if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(() => {}); return; }
@@ -1465,6 +1580,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       if (!confirm(`استيراد ${Object.keys(d.catalog || {}).length} بند و ${(d.quotes || []).length} عرض؟ (بيتدمجوا مع الموجود)`)) return;
       Object.assign(catalog, d.catalog || {});
       const ids = new Set(quotes.map(x => x.id)); (d.quotes || []).forEach(x => { if (!ids.has(x.id)) quotes.push(x); });
+      const pids = new Set(pos.map(x => x.id)); (d.pos || []).forEach(x => { if (!pids.has(x.id)) pos.push(x); }); LS.set('pos', pos);
+      if (d.settings && d.settings.poNext) settings.poNext = Math.max(settings.poNext, d.settings.poNext);
       quotes.sort((a, b) => (b.updated || 0) - (a.updated || 0));
       if (d.settings) { settings.next = Math.max(settings.next, d.settings.next || 0); settings.prefix = d.settings.prefix || settings.prefix; settings.defaults = Object.assign(settings.defaults, d.settings.defaults || {}); }
       LS.set('catalog', catalog); saveQuotes(); LS.set('settings', settings);
@@ -1476,8 +1593,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   // ---------- navigation ----------
   function show(v) {
     document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-    ['quote', 'history', 'items', 'settings'].forEach(x => $('v-' + x).classList.toggle('hidden', x !== v));
-    $('dock').classList.toggle('hidden', v !== 'quote');
+    if (v === 'quote' || v === 'po') setMode(v);
+    const sec = v === 'po' ? 'quote' : v;
+    ['quote', 'history', 'items', 'settings'].forEach(x => $('v-' + x).classList.toggle('hidden', x !== sec));
+    $('dock').classList.toggle('hidden', sec !== 'quote');
     if (v === 'history') renderHistory(); if (v === 'items') renderCatalog(); if (v === 'settings') fillSettings();
     window.scrollTo(0, 0);
   }
@@ -1508,6 +1627,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     return JSON.parse(new TextDecoder().decode(bytes));
   }
   function importQuote(d) {
+    setMode('quote');
     const dirty = !q.issued && q.items.some(it => it.model || it.description || it.unit_price);
     if (dirty && !confirm('العرض اللي مفتوح دلوقتي مش محفوظ. أفتح عرض Claude مكانه؟')) return;
     const n = newQuote();
